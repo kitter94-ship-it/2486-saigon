@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2486旅砲兵營｜胡志明市旅遊與夜生活實戰攻略</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Serif TC (標題襯線質感) + Noto Sans TC + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          },
+          colors: {
+            base: '#0E0E10',       // 霧面深炭黑主背景
+            card: '#151518',       // 內斂卡片底色
+            elevated: '#1B1B20',   // 懸浮與次級區塊底色
+            hairline: '#26262B',   // 1px 細緻邊框線
+            ink: '#F2EFE9',        // 暖象牙白主文字
+            muted: '#9A968E',      // 溫潤暖灰次要文字
+            champagne: {
+              DEFAULT: '#C5A880',  // 低調香檳金主色
+              light: '#DEC6A2',
+              dim: 'rgba(197, 168, 128, 0.12)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0E0E10;
+      color: #F2EFE9;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0E0E10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A30;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C5A880;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-champagne selection:text-base pb-24 md:pb-16">
+
+  <!-- ==================== 極簡頂部導覽列 ==================== -->
+  <header class="sticky top-0 z-40 bg-base/90 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- 品牌識別 -->
+      <a href="#intro" class="flex items-center gap-3 group shrink-0">
+        <span class="px-2.5 py-1 rounded border border-champagne/40 text-champagne font-mono text-xs font-semibold tracking-widest">
+          2486
+        </span>
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-serif text-ink font-bold tracking-wider text-base sm:text-lg">
+            2486旅砲兵營
+          </span>
+          <span class="text-xs text-muted hidden sm:inline tracking-widest">
+            SAIGON FIELD GUIDE
+          </span>
+        </div>
+      </a>
+
+      <!-- 桌機版極簡導覽 -->
+      <nav class="hidden md:flex items-center gap-7 text-xs tracking-wider text-muted">
+        <a href="#toc" class="hover:text-champagne transition">目錄</a>
+        <a href="#categories" class="hover:text-champagne transition">八大玩法</a>
+        <a href="#precautions" class="hover:text-champagne transition">注意事項</a>
+        <a href="#itinerary" class="hover:text-champagne transition">五天四夜</a>
+        <a href="#contact" class="hover:text-champagne transition">聯絡與社群</a>
+      </nav>
+
+      <!-- 右側功能按鈕：低調質感線框設計 -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleCalculator()" class="px-3 py-1.5 rounded-lg bg-card hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-muted hover:text-ink flex items-center gap-1.5 transition cursor-pointer" title="越南盾換算台幣">
+          <i class="fa-solid fa-calculator text-champagne/80"></i>
+          <span class="hidden sm:inline">匯率試算</span>
+        </button>
+
+        <button onclick="copyLineId()" class="px-3.5 py-1.5 rounded-lg bg-champagne/10 hover:bg-champagne/20 border border-champagne/50 text-champagne-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-brands fa-line text-sm text-champagne"></i>
+          <span class="font-mono">@646yhwyz</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 越南盾即時換算器彈窗 ==================== -->
+  <div id="calcModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-hairline rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="toggleCalculator()" class="absolute top-5 right-5 w-8 h-8 rounded-lg hover:bg-elevated flex items-center justify-center text-muted hover:text-ink transition cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-xs font-mono tracking-widest text-champagne uppercase mb-1">CURRENCY CONVERTER</div>
+      <h3 class="font-serif text-lg font-bold text-ink mb-1">越南盾 (VND) ⇄ 新台幣 (TWD)</h3>
+      <p class="text-xs text-muted mb-5">直接輸入「萬 VND」（例如坐檯 150 萬請輸入 150）</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs text-muted mb-1.5">參考匯率（1 TWD 約兌換 VND，可自行調整）</label>
+          <input id="exchangeRate" type="number" value="780" oninput="convertVndToTwd()" class="w-full px-3.5 py-2 rounded-lg bg-base border border-hairline text-ink font-mono text-sm focus:outline-none focus:border-champagne" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted mb-1.5">越南盾（單位：萬 VND）</label>
+            <input id="vndInput" type="number" value="150" oninput="convertVndToTwd()" class="w-full px-3.5 py-2.5 rounded-lg bg-base border border-champagne/40 text-ink font-mono text-base font-semibold focus:outline-none focus:border-champagne" />
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1.5">約合新台幣（TWD）</label>
+            <div id="twdOutput" class="w-full px-3.5 py-2.5 rounded-lg bg-elevated border border-hairline text-champagne-light font-mono text-base font-semibold">
+              ≈ NT$ 1,923
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <div class="text-xs text-muted mb-2">常見行情快速帶入：</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setVnd(120)" class="px-2.5 py-1 rounded bg-base hover:bg-elevated text-xs text-muted hover:text-ink border border-hairline transition cursor-pointer">120萬 裸K</button>
+            <button onclick="setVnd(138)" class="px-2.5 py-1 rounded bg-base hover:bg-elevated text-xs text-muted hover:text-ink border border-hairline transition cursor-pointer">138萬 洗頭四手</button>
+            <button onclick="setVnd(150)" class="px-2.5 py-1 rounded bg-base hover:bg-elevated text-xs text-muted hover:text-ink border border-hairline transition cursor-pointer">150萬 薄紗/LV</button>
+            <button onclick="setVnd(300)" class="px-2.5 py-1 rounded bg-base hover:bg-elevated text-xs text-muted hover:text-ink border border-hairline transition cursor-pointer">300萬 全套/小費</button>
+            <button onclick="setVnd(500)" class="px-2.5 py-1 rounded bg-base hover:bg-elevated text-xs text-muted hover:text-ink border border-hairline transition cursor-pointer">500萬 短鐘S</button>
+            <button onclick="setVnd(800)" class="px-2.5 py-1 rounded bg-base hover:bg-elevated text-xs text-muted hover:text-ink border border-hairline transition cursor-pointer">800萬 長鐘L</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HERO 前言與目錄 ==================== -->
+  <section id="intro" class="pt-12 pb-16 sm:pt-20 sm:pb-20 px-4 sm:px-6 border-b border-hairline">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-xs font-mono tracking-[0.2em] text-champagne uppercase mb-4">
+        HO CHI MINH CITY // PRIVATE FIELD MANUAL
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl font-bold text-ink tracking-tight leading-snug mb-6">
+        2486旅砲兵營
+        <span class="block text-xl sm:text-3xl font-semibold text-champagne-light mt-2">
+          胡志明市旅遊與夜生活實戰攻略
+        </span>
+      </h1>
+
+      <p class="text-sm sm:text-base text-muted leading-loose max-w-3xl mb-8">
+        歡迎來到<span class="text-ink font-medium">「2486旅砲兵營」</span>。小弟長年台越兩地跑，目前在胡志明市核心<span class="text-champagne">第 1 郡擁有自有房源</span>。越南官方對色情交易查緝非常嚴格，加上當地黑店、灌單與語言隔閡，新手單兵貿然闖入很容易當盤子甚至踩雷。這份手冊將 8 大主流玩法的<span class="text-ink font-medium">真實行情、避坑細節與五天四夜作戰路線</span>完整整理——若需要第 1 郡安全住宿或指定店家代訂卡位，歡迎直接私訊站長 LINE 聯繫。
+      </p>
+
+      <!-- 克制內斂的行動按鈕列 -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-14">
+        <button onclick="copyLineId()" class="px-6 py-3.5 rounded-xl bg-champagne text-base hover:bg-champagne-light font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-brands fa-line text-base"></i>
+          <span>私訊站長 LINE：@646yhwyz（房源／代訂）</span>
+        </button>
+
+        <a href="#categories" class="px-6 py-3.5 rounded-xl bg-card hover:bg-elevated border border-hairline hover:border-champagne/40 text-ink text-sm font-medium flex items-center justify-center gap-2 transition">
+          <span>瀏覽八大玩法實戰行情</span>
+          <i class="fa-solid fa-arrow-down text-xs text-champagne"></i>
+        </a>
+      </div>
+
+      <!-- ==================== 雜誌式簡潔目錄 ==================== -->
+      <div id="toc" class="bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-hairline">
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-ink tracking-wide">手冊目錄索引</h2>
+          <span class="text-xs font-mono text-muted">INDEX // CLICK TO JUMP</span>
+        </div>
+
+        <!-- 八大玩法索引 -->
+        <div class="mb-6">
+          <div class="text-[11px] font-mono tracking-widest text-champagne uppercase mb-3">01 — EIGHT CATEGORIES / 玩法分類</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <a href="#cat-1" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">1. 薄紗KTV</span>
+              <span class="text-[11px] text-champagne">可代訂</span>
+            </a>
+            <a href="#cat-2" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">2. 裸K</span>
+              <span class="text-[11px] text-champagne">可代訂</span>
+            </a>
+            <a href="#cat-3" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">3. 禮服K</span>
+              <span class="text-[11px] text-champagne">可代訂</span>
+            </a>
+            <a href="#cat-4" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">4. 半全套玩法</span>
+              <span class="text-[11px] text-muted">純情報</span>
+            </a>
+            <a href="#cat-5" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">5. 解鎖多人混戰</span>
+              <span class="text-[11px] text-champagne">可代訂</span>
+            </a>
+            <a href="#cat-6" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">6. GOGO BAR</span>
+              <span class="text-[11px] text-muted">防宰客</span>
+            </a>
+            <a href="#cat-7" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">7. 日K</span>
+              <span class="text-[11px] text-muted">避雷區</span>
+            </a>
+            <a href="#cat-8" class="px-3.5 py-2.5 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 transition flex items-center justify-between">
+              <span class="text-sm text-ink">8. 陽光行程</span>
+              <span class="text-[11px] text-champagne">洗頭代訂</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 後續章節索引 -->
+        <div>
+          <div class="text-[11px] font-mono tracking-widest text-muted uppercase mb-3">02 — ESSENTIAL CHAPTERS / 實戰章節</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <a href="#precautions" class="px-4 py-3 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-sm text-ink flex items-center justify-between transition">
+              <span>注意事項（必看 1郡住宿＆換匯）</span>
+              <i class="fa-solid fa-arrow-right text-xs text-muted"></i>
+            </a>
+            <a href="#itinerary" class="px-4 py-3 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-sm text-ink flex items-center justify-between transition">
+              <span>建議玩法（五天四夜照抄課表）</span>
+              <i class="fa-solid fa-arrow-right text-xs text-muted"></i>
+            </a>
+            <a href="#contact" class="px-4 py-3 rounded-lg bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-sm text-ink flex items-center justify-between transition">
+              <span>聯絡窗口／飛機群／會員地圖</span>
+              <i class="fa-solid fa-arrow-right text-xs text-muted"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 八大玩法分類 ==================== -->
+  <section id="categories" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto border-b border-hairline">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <div class="text-xs font-mono tracking-[0.2em] text-champagne uppercase mb-2">CHAPTER 01 // CATEGORIES</div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">八大玩法分類與真實行情</h2>
+      </div>
+      <!-- 極簡篩選器 -->
+      <div class="flex flex-wrap gap-2" id="filterBar">
+        <button onclick="filterCards('all', this)" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-champagne text-base transition cursor-pointer">全部 (8)</button>
+        <button onclick="filterCards('booking', this)" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-card text-muted border border-hairline hover:text-ink transition cursor-pointer">站長可代訂</button>
+        <button onclick="filterCards('pure', this)" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-card text-muted border border-hairline hover:text-ink transition cursor-pointer">純情報分享</button>
+      </div>
+    </div>
+
+    <div class="space-y-6" id="cardsContainer">
+
+      <!-- 1. 薄紗KTV -->
+      <article id="cat-1" data-tags="booking" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-champagne">01</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">薄紗 KTV</h3>
+          </div>
+          <span class="text-xs text-champagne tracking-wider">站長可代訂・篩選可出台</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="p-4 rounded-xl bg-base border border-hairline">
+              <div class="text-xs text-muted mb-1">站長實測推薦店家</div>
+              <div class="text-lg font-bold text-ink">57</div>
+              <div class="text-xs text-muted mt-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 57 店家地址 / Google Maps 座標]</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-elevated border-l-2 border-champagne text-sm text-muted leading-relaxed">
+              <strong class="text-ink">站長避坑提醒：</strong>現場常會推銷 <span class="text-ink font-medium">100 萬 VND 的脫衣秀舞</span>，CP 值極低，建議直接略過避開，不要白花冤枉錢當盤子。
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-base border border-hairline rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-mono tracking-wider text-muted uppercase mb-3">RATES // 越南盾 VND</div>
+              <ul class="space-y-2.5 text-sm">
+                <li class="flex justify-between items-center border-b border-hairline pb-2">
+                  <span class="text-muted">小姐坐檯費（3小時）</span>
+                  <span class="font-mono font-semibold text-ink">150 萬</span>
+                </li>
+                <li class="flex justify-between items-center border-b border-hairline pb-2">
+                  <span class="text-muted">桌面酒水均攤 / 人</span>
+                  <span class="font-mono font-semibold text-ink">250～350 萬</span>
+                </li>
+                <li class="flex justify-between items-start border-b border-hairline pb-2">
+                  <div>
+                    <span class="text-ink font-medium">短鐘出場（Short）</span>
+                    <span class="block text-xs text-muted">跟回住處一發就離開</span>
+                  </div>
+                  <span class="font-mono font-semibold text-champagne">500 萬</span>
+                </li>
+                <li class="flex justify-between items-start">
+                  <div>
+                    <span class="text-ink font-medium">長鐘出場（Long）</span>
+                    <span class="block text-xs text-muted">待過夜、保底 2 發</span>
+                  </div>
+                  <span class="font-mono font-semibold text-champagne">800 萬</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-hairline">
+              <p class="text-xs text-muted mb-3 leading-relaxed">
+                透過站長 LINE 代訂：提前卡位包廂並協助篩選<span class="text-ink">「可出台／純坐檯」</span>名單。
+              </p>
+              <button onclick="copyLineId()" class="w-full py-2.5 px-4 rounded-lg bg-champagne/10 hover:bg-champagne/20 border border-champagne/50 text-champagne-light text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-brands fa-line"></i>
+                <span>LINE 預約 57 包廂（@646yhwyz）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. 裸K -->
+      <article id="cat-2" data-tags="booking" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-champagne">02</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">裸 K</h3>
+          </div>
+          <span class="text-xs text-champagne tracking-wider">省錢高 CP 值・站長可代訂</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="p-4 rounded-xl bg-base border border-hairline">
+              <div class="text-xs text-muted mb-1">站長實測推薦店家</div>
+              <div class="text-lg font-bold text-ink">LUCKY 2000</div>
+              <div class="text-xs text-muted mt-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 LUCKY 2000 地址 / Google Maps 座標]</span>
+              </div>
+            </div>
+
+            <div class="text-sm text-muted space-y-2.5 leading-relaxed">
+              <p>
+                <strong class="text-ink">場館特色：</strong>進場大約 <span class="text-ink font-medium">1 小時左右小姐會全脫、只剩一件小丁字褲</span>，在包廂內的互動尺度最大，適合想直接在包廂玩開、享受熱烈氣氛的弟兄。
+              </p>
+              <p>
+                <strong class="text-ink">省錢核心優勢：</strong>因為小姐<span class="text-champagne">基本上不出台</span>，不會有額外帶出場的大筆開銷，整趟玩下來總花費相對省錢、預算極好控制。
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-base border border-hairline rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-mono tracking-wider text-muted uppercase mb-3">RATES // 越南盾 VND</div>
+              <ul class="space-y-2.5 text-sm">
+                <li class="flex justify-between items-center border-b border-hairline pb-2">
+                  <span class="text-muted">小姐坐檯費（3小時）</span>
+                  <span class="font-mono font-semibold text-ink">120 萬</span>
+                </li>
+                <li class="flex justify-between items-center border-b border-hairline pb-2">
+                  <span class="text-muted">桌面酒水均攤 / 人</span>
+                  <span class="font-mono font-semibold text-ink">150～200 萬</span>
+                </li>
+                <li class="flex justify-between items-center">
+                  <span class="text-muted">出場規則</span>
+                  <span class="text-xs text-champagne font-medium">基本上不出台（省預算）</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-hairline">
+              <p class="text-xs text-muted mb-3 leading-relaxed">
+                透過站長 LINE 代訂：提前卡位包廂、確認當晚妹子素質與人數。
+              </p>
+              <button onclick="copyLineId()" class="w-full py-2.5 px-4 rounded-lg bg-champagne/10 hover:bg-champagne/20 border border-champagne/50 text-champagne-light text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-brands fa-line"></i>
+                <span>LINE 預約 LUCKY 2000（@646yhwyz）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. 禮服K -->
+      <article id="cat-3" data-tags="booking" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-champagne">03</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">禮服 K</h3>
+          </div>
+          <span class="text-xs text-champagne tracking-wider">全胡志明顏值巔峰・站長可代訂</span>
+        </div>
+
+        <p class="text-sm text-muted leading-relaxed mb-5">
+          禮服 K 可以說是全胡志明市<span class="text-ink font-medium">顏值最高的小姐聚集地</span>，隨便拉一個都是網美等級，每次排檯都會陷入選擇困難，包廂裝潢也非常高級，相對整體消費也會高一些。
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="p-4 rounded-xl bg-base border border-hairline">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                <span class="text-base font-bold text-ink">① LV（頂級網美路線）</span>
+                <span class="text-xs font-mono text-champagne">坐檯 150萬 / 桌面 300–400萬</span>
+              </div>
+              <p class="text-xs text-muted mb-1.5">小模網美陣容最強、包廂極致高級。</p>
+              <div class="text-xs text-muted flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 LV 地址 / Google Maps 座標]</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-base border border-champagne/40">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                <span class="text-base font-bold text-champagne-light">② 102（必看轉台雙飛攻略）</span>
+                <span class="text-xs font-mono text-champagne">轉台方案 100萬 / 3H</span>
+              </div>
+              <p class="text-xs text-muted leading-relaxed mb-2">
+                <strong class="text-ink">什麼是轉台？</strong>一次點兩位小姐（共 200 萬），<span class="text-ink">保底隨時至少有一位小姐在包廂陪你</span>；若運氣好遇到場內客人少的時候，兩位小姐會同時待在包廂陪你——<span class="text-champagne-light">等於只多花 50 萬（對比一般單點 150 萬），就有機會一次享受兩位小姐的雌競樂趣。</span>
+              </p>
+              <div class="text-xs text-muted flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 102 地址 / Google Maps 座標]</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-base border border-hairline rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-mono tracking-wider text-muted uppercase mb-3">TAKE-OUT // 出場行情同薄紗</div>
+              <ul class="space-y-2.5 text-sm">
+                <li class="flex justify-between items-start border-b border-hairline pb-2">
+                  <div>
+                    <span class="text-ink font-medium">短鐘出場（Short）</span>
+                    <span class="block text-xs text-muted">跟回住處一發就離開</span>
+                  </div>
+                  <span class="font-mono font-semibold text-champagne">500 萬</span>
+                </li>
+                <li class="flex justify-between items-start">
+                  <div>
+                    <span class="text-ink font-medium">長鐘出場（Long）</span>
+                    <span class="block text-xs text-muted">待過夜、保底 2 發</span>
+                  </div>
+                  <span class="font-mono font-semibold text-champagne">800 萬</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-hairline">
+              <p class="text-xs text-muted mb-3 leading-relaxed">
+                透過站長 LINE 代訂：提前卡位並協助區分<span class="text-ink">「可出台／純坐檯」</span>網美名單。
+              </p>
+              <button onclick="copyLineId()" class="w-full py-2.5 px-4 rounded-lg bg-champagne/10 hover:bg-champagne/20 border border-champagne/50 text-champagne-light text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-brands fa-line"></i>
+                <span>LINE 預約 LV / 102（@646yhwyz）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. 半全套玩法 (無代訂按鈕，純情報) -->
+      <article id="cat-4" data-tags="pure" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-champagne">04</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">半全套玩法</h3>
+          </div>
+          <span class="text-xs text-muted tracking-wider">站長無抽成純分享・自行前往即可</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- A. 半套 -->
+          <div class="p-5 rounded-xl bg-base border border-hairline flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono text-champagne">A. HALF-SERVICE / 半套</span>
+                <span class="text-xs text-muted">贈送 30 分鐘腳底按摩</span>
+              </div>
+              <h4 class="text-base font-bold text-ink mb-1">KIỀU TRINH - HIGH CLASS SERVICE</h4>
+              <div class="text-xs text-muted mb-3 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 KIỀU TRINH - HIGH CLASS SERVICE 地址]</span>
+              </div>
+              <p class="text-xs text-muted mb-4 leading-relaxed">
+                胡志明市知名半套店，最大亮點是服務結束後會<span class="text-ink">贈送 30 分鐘腳底按摩</span>，收尾節奏非常舒服。
+              </p>
+            </div>
+
+            <div class="space-y-1.5 text-xs border-t border-hairline pt-3">
+              <div class="flex justify-between py-1.5 border-b border-hairline/60">
+                <span class="text-muted">方案一｜單人服務 / 80分鐘 1次</span>
+                <span class="font-mono font-semibold text-ink">120 萬</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-hairline/60">
+                <span class="text-muted">方案二｜單人服務 / 100分鐘 2次</span>
+                <span class="font-mono font-semibold text-ink">220 萬</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-hairline/60">
+                <span class="text-muted">方案三｜單人服務 / 120分鐘 無限次</span>
+                <span class="font-mono font-semibold text-ink">260 萬</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-ink">方案四｜雙人服務 / 120分鐘 無限次</span>
+                <span class="font-mono font-semibold text-champagne">400 萬</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. 全套 -->
+          <div class="p-5 rounded-xl bg-base border border-hairline flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono text-champagne">B. FULL-SERVICE / 全套</span>
+                <span class="text-xs text-muted">現場魚缸選妃</span>
+              </div>
+              <h4 class="text-base font-bold text-ink mb-1">Angel Sap</h4>
+              <div class="text-xs text-muted mb-3 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 Angel Sap 地址 / Google Maps 座標]</span>
+              </div>
+              <p class="text-xs text-muted mb-4 leading-relaxed">
+                目前胡志明市少數仍有全套服務的店家（畢竟現在沒有櫻桃可以吃了）。最大特色是<span class="text-ink">不是看照片盲抽，而是直接「魚缸選妃」</span>，挑中的直接上樓處理。
+              </p>
+            </div>
+
+            <div class="border-t border-hairline pt-3">
+              <div class="flex items-center justify-between py-2">
+                <div>
+                  <div class="text-xs text-ink font-medium">標準全套方案</div>
+                  <div class="text-[11px] text-muted">60 分鐘 / 1 次</div>
+                </div>
+                <div class="font-mono text-lg font-bold text-champagne">300 萬 VND</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. 解鎖多人混戰 -->
+      <article id="cat-5" data-tags="booking" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-champagne">05</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">解鎖多人混戰</h3>
+          </div>
+          <span class="text-xs text-champagne tracking-wider">泳池派對名店・站長可代訂</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="p-4 rounded-xl bg-base border border-hairline">
+              <div class="text-xs text-muted mb-1">站長實測推薦名店</div>
+              <div class="text-lg font-bold text-ink">龍宮</div>
+              <div class="text-xs text-muted mt-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 龍宮 地址 / Google Maps 座標]</span>
+              </div>
+            </div>
+
+            <p class="text-sm text-muted leading-relaxed">
+              鼎鼎大名的<span class="text-ink font-medium">「龍宮」</span>相信大家都有聽過，是可以解鎖<span class="text-champagne">泳池派對與多人混戰</span>的指標名店，所有方案均為 <span class="text-ink">120 分鐘無限次</span>：
+            </p>
+
+            <div class="space-y-2 text-xs">
+              <div class="p-3 rounded-lg bg-base border border-hairline flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="font-bold text-ink">1. 單人包</span>
+                  <span class="block text-muted">門票 250 萬 ＋ 小姐小費 300 萬（120分鐘無限次）</span>
+                </div>
+                <span class="font-mono font-semibold text-champagne">合計 550 萬 / 人</span>
+              </div>
+              <div class="p-3 rounded-lg bg-base border border-champagne/40 flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="font-bold text-champagne-light">2. 中包（3 人或以上）</span>
+                  <span class="block text-muted">門票 220 萬 ＋ 小姐小費 300 萬（120分鐘無限次）</span>
+                </div>
+                <span class="font-mono font-semibold text-champagne">合計 520 萬 / 人</span>
+              </div>
+              <div class="p-3 rounded-lg bg-base border border-hairline flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="font-bold text-ink">3. 大包廂（4 人或以上）</span>
+                  <span class="block text-muted">門票 250 萬 ＋ 小姐小費 300 萬（120分鐘無限次）</span>
+                </div>
+                <span class="font-mono font-semibold text-champagne">合計 550 萬 / 人</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-base border border-hairline rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-mono tracking-wider text-muted uppercase mb-2">RESERVATION</div>
+              <p class="text-xs text-muted leading-relaxed">
+                龍宮熱門時段與泳池包廂非常搶手，透過站長提前預約可直接鎖定對應人數包廂與入場時段，免去現場久候或客滿撲空。
+              </p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-hairline">
+              <button onclick="copyLineId()" class="w-full py-2.5 px-4 rounded-lg bg-champagne/10 hover:bg-champagne/20 border border-champagne/50 text-champagne-light text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-brands fa-line"></i>
+                <span>LINE 預約龍宮包廂（@646yhwyz）</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. GOGO BAR & 7. 日K -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 6. GOGO BAR -->
+        <article id="cat-6" data-tags="pure" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-baseline justify-between gap-2 pb-3 mb-4 border-b border-hairline">
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-mono text-sm text-champagne">06</span>
+                <h3 class="font-serif text-xl font-bold text-ink">GOGO BAR</h3>
+              </div>
+              <span class="text-xs text-muted">范五老街一帶</span>
+            </div>
+
+            <div class="space-y-3 text-sm text-muted leading-relaxed">
+              <p>
+                主要坐落在范五老街一帶，正常流程是點一杯 <span class="text-ink font-medium">Lady Drink</span> 給妹子互動聊天，問妹子要不要回家，一次總消費約落在 <span class="text-champagne font-mono font-semibold">500～600 萬 VND</span> 上下。
+              </p>
+              <div class="p-3.5 rounded-xl bg-base border border-hairline text-xs space-y-1.5">
+                <div class="text-ink font-semibold">站長實測兩大提醒：</div>
+                <div>1. 店裡妹子<span class="text-ink">好壞參半</span>，互動時務必多留意觀察。</div>
+                <div>2. 范五老街宰客黑店多，站長實測安全的店家將收錄於<a href="#vip-map" class="text-champagne underline">「付費會員地圖」</a>。</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. 日K -->
+        <article id="cat-7" data-tags="pure" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-baseline justify-between gap-2 pb-3 mb-4 border-b border-hairline">
+              <div class="flex items-baseline gap-2.5">
+                <span class="font-mono text-sm text-champagne">07</span>
+                <h3 class="font-serif text-xl font-bold text-ink">日 K</h3>
+              </div>
+              <span class="text-xs text-muted">日本街＆范五老街</span>
+            </div>
+
+            <div class="space-y-3 text-sm text-muted leading-relaxed">
+              <p>
+                大多座落在日本街跟范五老街一帶，主打白天就能開局、單價相對便宜，但現場踩雷機率極高。
+              </p>
+              <div class="p-3.5 rounded-xl bg-base border border-hairline text-xs space-y-1.5">
+                <div class="text-ink font-semibold">高風險提醒（改裝車出沒）：</div>
+                <p>
+                  很多人在日 K 遇到<span class="text-ink">「改裝車」</span>，甚至跟各位兄弟長得一模一樣！出國時間就這麼幾天，不要貪圖便宜冒險；當然想開眼界體驗看看的兄弟還是可以去見識一下。
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 8. 陽光行程 -->
+      <article id="cat-8" data-tags="booking pure" class="category-card bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-4 mb-5 border-b border-hairline">
+          <div class="flex items-baseline gap-3">
+            <span class="font-mono text-sm text-champagne">08</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">陽光行程（站長私心最愛）</h3>
+          </div>
+          <span class="text-xs text-champagne tracking-wider">白天回血首選・洗頭可代訂</span>
+        </div>
+
+        <p class="text-sm text-muted leading-relaxed mb-5">
+          陽光行程其實是小弟個人最喜歡的環節——除去夜場女生的風塵味，白天接觸到的妹子多了一種<span class="text-ink font-medium">純樸的可愛感</span>，互動輕鬆無壓力。
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 8-1 越式洗頭 -->
+          <div class="p-5 rounded-xl bg-base border border-hairline flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono text-champagne">01 // VIETNAMESE HAIR SPA</span>
+                <span class="font-mono text-xs text-champagne font-semibold">138 萬 / 120分</span>
+              </div>
+              <h4 class="text-base font-bold text-ink mb-1">越式洗頭：VVIP 系列</h4>
+              <div class="text-xs text-muted mb-3 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot text-champagne/80"></i>
+                <span>地址：[待補上 VVIP 系列地址 / Google Maps 座標]</span>
+              </div>
+              <p class="text-xs text-muted leading-relaxed mb-4">
+                小弟有一任女友就是在這把到的，可以談談純純的戀愛。<span class="text-ink">VVIP 系列店員基本上都會中文可以互動</span>，推薦<span class="text-champagne-light">「兩人四手方案（120 分鐘｜138 萬）」</span>——1 個人幫你做臉挖耳朵、1 個人幫你按摩，帝王般的享受。
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-hairline">
+              <p class="text-[11px] text-muted mb-2.5">
+                「兩人四手」需同時安排兩位技師，建議提前預約時段：
+              </p>
+              <button onclick="copyLineId()" class="w-full py-2.5 px-4 rounded-lg bg-champagne/10 hover:bg-champagne/20 border border-champagne/50 text-champagne-light text-xs font-medium flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-brands fa-line"></i>
+                <span>LINE 預約 VVIP 洗頭（@646yhwyz）</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 8-2 奧黛騎行 -->
+          <div class="p-5 rounded-xl bg-base border border-hairline flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono text-muted">02 // AO DAI CITY TOUR</span>
+                <span class="font-mono text-xs text-champagne font-semibold">140 萬 / 3小時</span>
+              </div>
+              <h4 class="text-base font-bold text-ink mb-2">奧黛騎行（拍照＋伴手禮）</h4>
+              <p class="text-xs text-muted leading-relaxed">
+                非常適合安排一天給穿著傳統奧黛的妹子騎著機車帶你去景點拍拍照、買買伴手禮——<span class="text-ink">不然到時候回國了人家問你你都去哪了，你什麼都答不出來不就尷尬了嗎？</span>
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-hairline flex items-center justify-between text-xs">
+              <span class="text-muted">奧黛騎士行情</span>
+              <span class="font-mono font-semibold text-champagne">3 小時｜140 萬 VND</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ==================== 5 大注意事項 ==================== -->
+  <section id="precautions" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto border-b border-hairline">
+    <div class="mb-10">
+      <div class="text-xs font-mono tracking-[0.2em] text-champagne uppercase mb-2">CHAPTER 02 // PRECAUTIONS</div>
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">出發前必看 5 大注意事項</h2>
+      <p class="text-sm text-muted mt-1.5">尤其是最後第 5 點，請務必看仔細。</p>
+    </div>
+
+    <div class="space-y-4">
+      <div class="bg-card border border-hairline rounded-xl p-5 flex gap-4 items-start">
+        <span class="font-mono text-sm text-champagne pt-0.5">01</span>
+        <div>
+          <h3 class="text-base font-bold text-ink mb-1">簽證資料出發前一定要核對</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            小弟有一次眼殘護照號碼打錯一個字，結果直接卡在桃園機場飛不出去，出發前務必逐字確認電子簽證資料。
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-card border border-hairline rounded-xl p-5 flex gap-4 items-start">
+        <span class="font-mono text-sm text-champagne pt-0.5">02</span>
+        <div>
+          <h3 class="text-base font-bold text-ink mb-1">到當地搭計程車一律用 Grab，且務必綁定信用卡</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            剛到當地不熟悉越南盾的零頭，付現金很容易多看一個 0（<span class="text-ink">5 萬變 50 萬</span>）或是被不良司機施展「魔術手」抽換鈔票，綁定信用卡自動扣款完全沒這個問題。
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-card border border-hairline rounded-xl p-5 flex gap-4 items-start">
+        <span class="font-mono text-sm text-champagne pt-0.5">03</span>
+        <div>
+          <h3 class="text-base font-bold text-ink mb-1">包包盡量往前背、錢不露白、不要邊走邊滑手機</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            雖然胡志明市相對安全，但治安還是比不上台灣，財不露白、包包往前背、走路不低頭滑手機都要注意。
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-card border border-hairline rounded-xl p-5 flex gap-4 items-start">
+        <span class="font-mono text-sm text-champagne pt-0.5">04</span>
+        <div>
+          <h3 class="text-base font-bold text-ink mb-1">換錢先在台灣換好美金，並帶著台幣當備用資金</h3>
+          <p class="text-sm text-muted leading-relaxed">
+            美金換的匯率相較台幣好，當然台幣也要帶，花不完就帶回台灣花。<span class="text-ink">我相信你們的大頭，但是不相信你們的小頭</span>，所以備用資金一定要帶不要鐵齒！切記不要在機場換錢，去<span class="text-ink">檳城市場隔壁的金店</span>換匯率比較好（會員地圖也有紀錄很多換錢地點可以參考）。
+          </p>
+        </div>
+      </div>
+
+      <!-- 第 5 點：重點框線凸顯 -->
+      <div class="bg-card border border-champagne/60 rounded-xl p-6 flex gap-4 items-start">
+        <span class="font-mono text-sm text-champagne font-bold pt-0.5">05</span>
+        <div class="space-y-3 w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-champagne-light">【最重要】住宿首選「第 1 郡」＋公寓式酒店保全過路費</h3>
+            <span class="text-[11px] font-mono text-champagne uppercase">CRITICAL RULE</span>
+          </div>
+          <p class="text-sm text-muted leading-relaxed">
+            越南對於色情交易查得很嚴格，<span class="text-ink font-medium">真心建議住在第 1 郡</span>，因為觀光客多比較不容易被查。
+          </p>
+          <div class="p-3.5 rounded-lg bg-base border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <span class="text-ink">小弟我的自有房源就在第 1 郡，有需要也可以直接跟我預約。</span>
+            <button onclick="copyLineId()" class="px-3.5 py-1.5 rounded bg-champagne text-base font-bold text-xs shrink-0 hover:bg-champagne-light transition cursor-pointer">
+              LINE 預約 1 郡房源 (@646yhwyz)
+            </button>
+          </div>
+          <p class="text-xs sm:text-sm text-muted leading-relaxed">
+            💡 <strong class="text-ink">外帶過路費提醒：</strong>如果你住的是公寓式酒店，多半在半夜外帶妹子回家的時候，樓下保全會跟你收一筆「過路費」，行情約 <span class="text-champagne font-mono">10～20 萬 VND</span> 不等。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 建議玩法：五天四夜早去晚回 ==================== -->
+  <section id="itinerary" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto border-b border-hairline">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs font-mono tracking-[0.2em] text-champagne uppercase mb-2">CHAPTER 03 // ITINERARY</div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">建議玩法｜五天四夜早去晚回（可直接照抄）</h2>
+      </div>
+    </div>
+
+    <!-- 機票建議框 -->
+    <div class="p-4 rounded-xl bg-card border border-hairline text-xs sm:text-sm text-muted mb-6 flex items-start gap-3">
+      <i class="fa-solid fa-plane text-champagne mt-1"></i>
+      <div>
+        <strong class="text-ink">戰前機票建議：</strong>建議 <span class="text-ink">3～4 個月前</span>開始看機票，有 <span class="text-champagne font-mono font-semibold">NT$ 9,000 以下</span>就可以買了，華航、長榮、星宇、越南航空這幾家都很常有優惠。
+      </div>
+    </div>
+
+    <!-- 天數篩選列 -->
+    <div class="flex overflow-x-auto gap-2 pb-2 mb-6" id="dayTabs">
+      <button onclick="selectDay('all', this)" class="day-tab px-3.5 py-1.5 rounded-lg bg-champagne text-base text-xs font-bold shrink-0 cursor-pointer">全部 5 天</button>
+      <button onclick="selectDay('d1', this)" class="day-tab px-3.5 py-1.5 rounded-lg bg-card text-muted border border-hairline text-xs font-medium shrink-0 cursor-pointer">Day 1</button>
+      <button onclick="selectDay('d2', this)" class="day-tab px-3.5 py-1.5 rounded-lg bg-card text-muted border border-hairline text-xs font-medium shrink-0 cursor-pointer">Day 2</button>
+      <button onclick="selectDay('d3', this)" class="day-tab px-3.5 py-1.5 rounded-lg bg-card text-muted border border-hairline text-xs font-medium shrink-0 cursor-pointer">Day 3</button>
+      <button onclick="selectDay('d4', this)" class="day-tab px-3.5 py-1.5 rounded-lg bg-card text-muted border border-hairline text-xs font-medium shrink-0 cursor-pointer">Day 4</button>
+      <button onclick="selectDay('d5', this)" class="day-tab px-3.5 py-1.5 rounded-lg bg-card text-muted border border-hairline text-xs font-medium shrink-0 cursor-pointer">Day 5</button>
+    </div>
+
+    <div class="space-y-4" id="dayList">
+      <div data-day="d1" class="day-card bg-card border border-hairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="font-mono text-xs text-champagne font-semibold">DAY 01</span>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">洗頭卸疲勞 → 薄紗 K（57）初體驗 → 宵夜牽手回住處</h3>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          第一天落地先換錢、吃個飯，先去<span class="text-ink">洗頭按摩兩小時</span>洗去一身的舟車勞頓；再來回住處放行李稍作休息，然後吃個河粉去<span class="text-champagne">薄紗 K（57）</span>，結束後帶著小姐去吃宵夜、手牽手回住處辦事——這絕對是第一天落地胡志明的打開方式。
+        </p>
+      </div>
+
+      <div data-day="d2" class="day-card bg-card border border-hairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="font-mono text-xs text-champagne font-semibold">DAY 02</span>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">洗頭回訪鋪路 → 龍宮多人混戰 → 裸 K（LUCKY 2000）</h3>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          大約中午起床，去吃個鐵板牛肉，吃完可以再散步去洗頭店<span class="text-ink">指定昨天的小姐</span>好好培養感情為後面幾天鋪路；洗完頭後就去<span class="text-champagne">龍宮</span>享受多人混戰的快感；結束簡單吃個飯剛好去<span class="text-champagne">裸 K（LUCKY 2000）</span>，裸 K 嗨完後各回各家。
+        </p>
+      </div>
+
+      <div data-day="d3" class="day-card bg-card border border-hairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="font-mono text-xs text-champagne font-semibold">DAY 03</span>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">蓄力備戰 → 禮服 K（LV）顏值巔峰 → 夜店餐酒館續攤</h3>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          休息到中午吃個河粉再去洗頭按摩一下洗去前一天的勞累，還有力氣可以去<span class="text-ink">全套店</span>，沒力氣的話就在飯店休息為了晚上的小模網美好好準備；晚上去<span class="text-champagne">禮服 K（LV）</span>享受一下顏值的巔峰，如果還喝得不夠可以散場後帶著小姐去夜店餐酒館繼續嗨，嗨完帶回住宿辦事。
+        </p>
+      </div>
+
+      <div data-day="d4" class="day-card bg-card border border-hairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="font-mono text-xs text-champagne font-semibold">DAY 04</span>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">奧黛騎士拍限動交差 → 禮服 K（102）轉台雌競</h3>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          一樣休息到中午出門先找<span class="text-ink">奧黛騎士小姐姐</span>一起吃飯聊聊天，再給她們帶著你去逛逛景點、拍拍限動、買買伴手禮（不然你出國都不發限動肯定被同事懷疑）；結束後最後一個晚上就去<span class="text-champagne">禮服 K（102）</span>點兩個小姐享受雌競的樂趣，預算夠就帶回家，不夠就不帶。
+        </p>
+      </div>
+
+      <div data-day="d5" class="day-card bg-card border border-hairline rounded-xl p-5 sm:p-6">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="font-mono text-xs text-champagne font-semibold">DAY 05</span>
+          <h3 class="font-serif text-base sm:text-lg font-bold text-ink">全套店完美「分手砲」→ 悠哉前往機場</h3>
+        </div>
+        <p class="text-sm text-muted leading-relaxed">
+          最後一天早上美美地睡到中午，吃飽飯後去<span class="text-ink">全套店（Angel Sap）</span>最後來個分手砲，時間算得剛剛好悠悠哉哉地去機場。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 聯絡資訊 / Telegram 飛機群 / 付費會員地圖預告 ==================== -->
+  <section id="contact" class="py-16 px-4 sm:px-6 max-w-4xl mx-auto">
+    <div class="mb-10">
+      <div class="text-xs font-mono tracking-[0.2em] text-champagne uppercase mb-2">CHAPTER 04 // CONTACT & COMMUNITY</div>
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink">聯絡站長與實戰交流社群</h2>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 官方 LINE 窗口 -->
+      <div class="lg:col-span-7 bg-card border border-hairline rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <div class="text-xs font-mono text-champagne uppercase mb-2">DIRECT LINE</div>
+          <h3 class="font-serif text-2xl font-bold text-ink mb-2">站長官方 LINE：<span class="font-mono text-champagne-light">@646yhwyz</span></h3>
+          <p class="text-sm text-muted mb-6">出發前或人在胡志明市，有任何住宿或包廂需求直接加 LINE 私訊：</p>
+
+          <ul class="space-y-3 text-sm text-muted mb-6">
+            <li class="flex items-start gap-2.5">
+              <span class="text-champagne mt-0.5">—</span>
+              <span><strong class="text-ink">胡志明市第 1 郡自有房源預約：</strong>安全隱密、核心地段，直接對接站長免平台抽成。</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-champagne mt-0.5">—</span>
+              <span><strong class="text-ink">指定店家代訂卡位：</strong>薄紗 K（57）、裸 K（LUCKY 2000）、禮服 K（LV / 102）、龍宮泳池包廂、VVIP 越式洗頭。</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-champagne mt-0.5">—</span>
+              <span><strong class="text-ink">KTV 可出台名單篩選：</strong>提前協助區分可帶出場與純坐檯妹子。</span>
+            </li>
+          </ul>
+        </div>
+
+        <button onclick="copyLineId()" class="w-full py-3.5 px-6 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-regular fa-copy"></i>
+          <span>一鍵複製 LINE ID：@646yhwyz</span>
+        </button>
+      </div>
+
+      <!-- Telegram 飛機群 -->
+      <div class="lg:col-span-5 bg-card border border-hairline rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center justify-between">
+        <div class="w-full">
+          <div class="text-xs font-mono text-champagne uppercase mb-2">TELEGRAM GROUP</div>
+          <h3 class="font-serif text-lg font-bold text-ink mb-1">2486旅砲兵營｜飛機交流群</h3>
+          <p class="text-xs text-muted mb-5">掃描 QR Code 加入群組，交流第一手現場戰報</p>
+        </div>
+
+        <div class="bg-ink p-3 rounded-xl mb-4">
+          <img
+            src="telegram-qr.png"
+            alt="2486旅砲兵營 Telegram 飛機群 QR Code"
+            class="w-40 h-40 object-contain rounded"
+            onerror="this.style.display='none'; document.getElementById('fallbackQr').classList.remove('hidden');"
+          />
+          <div id="fallbackQr" class="hidden w-40 h-40 flex flex-col items-center justify-center bg-neutral-100 rounded border border-neutral-300 p-3 text-neutral-700">
+            <i class="fa-brands fa-telegram text-4xl text-neutral-800 mb-2"></i>
+            <span class="text-xs font-bold text-neutral-900">Telegram 飛機群</span>
+            <span class="text-[10px] text-neutral-500 mt-1">請將 QR 圖檔命名為<br/>telegram-qr.png 放入</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-muted">
+          手機截圖後開啟 Telegram 掃描即可入群
+        </p>
+      </div>
+    </div>
+
+    <!-- 付費會員地圖預告區 -->
+    <div id="vip-map" class="mt-6 bg-card border border-hairline rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-hairline">
+        <h3 class="font-serif text-lg font-bold text-ink">2486旅砲兵營｜實戰付費會員地圖</h3>
+        <span class="text-xs font-mono text-champagne">COMING SOON // 籌備更新中</span>
+      </div>
+      <p class="text-sm text-muted leading-relaxed mb-4">
+        站長正在整理胡志明市完整私人座標庫，後續更新開放後將收錄：
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-base border border-hairline text-muted">
+          <strong class="text-ink block mb-1">01. 實測安全 GOGO BAR 名單</strong>
+          范五老街明碼標價、不灌酒水灌單的口袋店家座標。
+        </div>
+        <div class="p-4 rounded-xl bg-base border border-hairline text-muted">
+          <strong class="text-ink block mb-1">02. 高匯率安全換匯金店</strong>
+          市區實測匯率最優、安全可靠的換匯據點。
+        </div>
+        <div class="p-4 rounded-xl bg-base border border-hairline text-muted">
+          <strong class="text-ink block mb-1">03. 道地美食與續攤地圖</strong>
+          河粉、鐵板牛肉、宵夜攤及帶妹子續攤餐酒館推薦。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 頁尾 ==================== -->
+  <footer class="border-t border-hairline py-8 px-4 text-center text-xs text-muted">
+    <p class="text-ink font-medium mb-1">2486旅砲兵營｜胡志明市旅遊與夜生活實戰攻略</p>
+    <p>本手冊為個人旅遊經驗與當地行情分享，出國請遵守當地法規並注意人身財物安全。</p>
+  </footer>
+
+  <!-- ==================== 手機版極簡底部工具列 ==================== -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-base/95 backdrop-blur-md border-t border-hairline px-3 py-2.5 flex items-center gap-2">
+    <button onclick="toggleCalculator()" class="px-3.5 py-2.5 rounded-lg bg-card border border-hairline text-champagne text-xs font-medium flex items-center gap-1.5 shrink-0">
+      <i class="fa-solid fa-calculator"></i>
+      <span>換算</span>
+    </button>
+    <button onclick="copyLineId()" class="flex-1 py-2.5 px-4 rounded-lg bg-champagne text-base text-xs font-bold flex items-center justify-center gap-2">
+      <i class="fa-brands fa-line text-sm"></i>
+      <span>複製 LINE：@646yhwyz（房源/代訂）</span>
+    </button>
+  </div>
+
+  <!-- ==================== 提示訊息框 ==================== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-xl bg-elevated text-ink text-xs sm:text-sm font-medium border border-champagne/50 shadow-2xl flex items-center gap-2">
+    <i class="fa-solid fa-check text-champagne"></i>
+    <span id="toastMsg">已複製 LINE ID：@646yhwyz</span>
+  </div>
+
+  <script>
+    function copyLineId() {
+      const lineId = '@646yhwyz';
+      const tempInput = document.createElement('input');
+      tempInput.value = lineId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('已複製站長 LINE ID：@646yhwyz');
+      } catch (err) {
+        showToast('請搜尋站長 LINE ID：@646yhwyz');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function toggleCalculator() {
+      const modal = document.getElementById('calcModal');
+      modal.classList.toggle('hidden');
+      convertVndToTwd();
+    }
+
+    function convertVndToTwd() {
+      const rate = parseFloat(document.getElementById('exchangeRate').value) || 780;
+      const vndWan = parseFloat(document.getElementById('vndInput').value) || 0;
+      const totalVnd = vndWan * 10000;
+      const twd = Math.round(totalVnd / rate);
+      document.getElementById('twdOutput').textContent = `≈ NT$ ${twd.toLocaleString()}`;
+    }
+
+    function setVnd(wan) {
+      document.getElementById('vndInput').value = wan;
+      convertVndToTwd();
+    }
+
+    function filterCards(tag, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-champagne', 'text-base');
+        b.classList.add('bg-card', 'text-muted', 'border', 'border-hairline');
+      });
+      btn.classList.remove('bg-card', 'text-muted', 'border', 'border-hairline');
+      btn.classList.add('bg-champagne', 'text-base');
+
+      const cards = document.querySelectorAll('.category-card');
+      cards.forEach(card => {
+        if (tag === 'all') {
+          card.style.display = '';
+        } else {
+          const tags = card.getAttribute('data-tags') || '';
+          card.style.display = tags.includes(tag) ? '' : 'none';
+        }
+      });
+    }
+
+    function selectDay(day, btn) {
+      document.querySelectorAll('.day-tab').forEach(t => {
+        t.classList.remove('bg-champagne', 'text-base', 'font-bold');
+        t.classList.add('bg-card', 'text-muted', 'border', 'border-hairline', 'font-medium');
+      });
+      btn.classList.remove('bg-card', 'text-muted', 'border', 'border-hairline', 'font-medium');
+      btn.classList.add('bg-champagne', 'text-base', 'font-bold');
+
+      document.querySelectorAll('.day-card').forEach(card => {
+        if (day === 'all' || card.getAttribute('data-day') === day) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
