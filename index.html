@@ -930,30 +930,37 @@
         </button>
       </div>
 
-      <!-- Telegram 飛機群 -->
+      <!-- Telegram 飛機群（一鍵跳轉 + 複製連結） -->
       <div class="lg:col-span-5 bg-card border border-hairline rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center justify-between">
         <div class="w-full">
           <div class="text-xs font-mono text-champagne uppercase mb-2">TELEGRAM GROUP</div>
           <h3 class="font-serif text-lg font-bold text-ink mb-1">2486旅砲兵營｜飛機交流群</h3>
-          <p class="text-xs text-muted mb-5">掃描 QR Code 加入群組，交流第一手現場戰報</p>
+          <p class="text-xs text-muted mb-6">點擊直接加入群組，交流第一手現場戰報</p>
         </div>
 
-        <div class="bg-ink p-3 rounded-xl mb-4">
-          <img
-            src="telegram-qr.png"
-            alt="2486旅砲兵營 Telegram 飛機群 QR Code"
-            class="w-40 h-40 object-contain rounded"
-            onerror="this.style.display='none'; document.getElementById('fallbackQr').classList.remove('hidden');"
-          />
-          <div id="fallbackQr" class="hidden w-40 h-40 flex flex-col items-center justify-center bg-neutral-100 rounded border border-neutral-300 p-3 text-neutral-700">
-            <i class="fa-brands fa-telegram text-4xl text-neutral-800 mb-2"></i>
-            <span class="text-xs font-bold text-neutral-900">Telegram 飛機群</span>
-            <span class="text-[10px] text-neutral-500 mt-1">請將 QR 圖檔命名為<br/>telegram-qr.png 放入</span>
-          </div>
+        <div class="w-full space-y-3 my-4">
+          <a
+            href="https://t.me/+mWgcQXxS140wZGRl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-3.5 px-5 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-sm flex items-center justify-center gap-2 transition"
+          >
+            <i class="fa-brands fa-telegram text-base"></i>
+            <span>一鍵加入 Telegram 飛機群</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="copyTgLink()"
+            class="w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-muted hover:text-ink flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <i class="fa-regular fa-copy text-champagne"></i>
+            <span>複製入群連結</span>
+          </button>
         </div>
 
-        <p class="text-xs text-muted">
-          手機截圖後開啟 Telegram 掃描即可入群
+        <p class="text-[11px] text-muted leading-relaxed break-all">
+          無法自動喚起 App 可複製：<span class="font-mono text-champagne-light">https://t.me/+mWgcQXxS140wZGRl</span>
         </p>
       </div>
     </div>
@@ -1009,20 +1016,37 @@
   </div>
 
   <script>
-    function copyLineId() {
-      const lineId = '@646yhwyz';
+    function copyText(text, successMsg, failMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg, failMsg));
+      } else {
+        fallbackCopy(text, successMsg, failMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg, failMsg) {
       const tempInput = document.createElement('input');
-      tempInput.value = lineId;
+      tempInput.value = text;
       document.body.appendChild(tempInput);
       tempInput.select();
       tempInput.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
-        showToast('已複製站長 LINE ID：@646yhwyz');
+        showToast(successMsg);
       } catch (err) {
-        showToast('請搜尋站長 LINE ID：@646yhwyz');
+        showToast(failMsg);
       }
       document.body.removeChild(tempInput);
+    }
+
+    function copyLineId() {
+      copyText('@646yhwyz', '已複製站長 LINE ID：@646yhwyz', '請搜尋站長 LINE ID：@646yhwyz');
+    }
+
+    function copyTgLink() {
+      copyText('https://t.me/+mWgcQXxS140wZGRl', '已複製 Telegram 飛機群連結', '請手動複製飛機群連結');
     }
 
     let toastTimer;
