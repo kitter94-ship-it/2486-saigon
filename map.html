@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2486旅砲兵營｜會員專屬實戰互動地圖</title>
+  <!-- Microsoft Clarity 流量與熱圖追蹤碼 -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zzibp0g1ys");
+  </script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          },
+          colors: {
+            base: '#0E0E10',
+            card: '#151518',
+            elevated: '#1B1B20',
+            hairline: '#26262B',
+            ink: '#F2EFE9',
+            muted: '#9A968E',
+            champagne: {
+              DEFAULT: '#C5A880',
+              light: '#DEC6A2',
+              dim: 'rgba(197, 168, 128, 0.14)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #0E0E10;
+      color: #F2EFE9;
+      overflow: hidden;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #0E0E10;
+    }
+    .leaflet-control-zoom a {
+      background-color: #151518 !important;
+      color: #F2EFE9 !important;
+      border-color: #26262B !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background-color: #1B1B20 !important;
+      color: #C5A880 !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(14, 14, 16, 0.75) !important;
+      color: #9A968E !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #C5A880 !important;
+    }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      transition: transform 0.18s ease;
+    }
+    .custom-pin:hover {
+      transform: scale(1.15);
+    }
+    .pin-official {
+      background: #C5A880;
+      color: #0E0E10;
+      border: 2px solid #F2EFE9;
+    }
+    .pin-member {
+      background: #1B1B20;
+      color: #DEC6A2;
+      border: 2px solid #C5A880;
+    }
+    .pin-alert {
+      background: #7F1D1D;
+      color: #FECACA;
+      border: 2px solid #EF4444;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0E0E10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A30;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased flex flex-col h-screen">
+
+  <!-- ==================== 會員浮水印（防截圖外流識別） ==================== -->
+  <div id="watermarkOverlay" class="pointer-events-none fixed inset-0 z-30 flex items-center justify-center opacity-[0.045] select-none overflow-hidden">
+    <div id="watermarkText" class="font-mono text-2xl sm:text-4xl font-bold tracking-[0.3em] text-champagne -rotate-12 whitespace-nowrap">
+      VIP-2486 // @646yhwyz
+    </div>
+  </div>
+
+  <!-- ==================== 登入與權限驗證閘門 ==================== -->
+  <div id="authGate" class="fixed inset-0 z-50 bg-base flex items-center justify-center p-4">
+    <div class="bg-card border border-hairline rounded-2xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-champagne/40 text-champagne font-mono text-xs tracking-widest mb-4">
+        2486 VIP ACCESS
+      </div>
+      <h1 class="font-serif text-2xl font-bold text-ink mb-2">2486旅砲兵營｜會員實戰地圖</h1>
+      <p id="gateDesc" class="text-xs sm:text-sm text-muted leading-relaxed mb-6">
+        僅限已付費買斷開通權限的會員登入瀏覽。請使用登記開通的 Google 帳號驗證進入。
+      </p>
+
+      <!-- 載入中狀態 -->
+      <div id="gateLoading" class="py-4 text-xs font-mono text-champagne animate-pulse">
+        正在驗證會員通行證...
+      </div>
+
+      <!-- 未登入狀態 -->
+      <div id="gateLoginBox" class="hidden space-y-3">
+        <button onclick="loginWithGoogle()" class="w-full py-3.5 px-5 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-sm flex items-center justify-center gap-2.5 transition cursor-pointer">
+          <i class="fa-brands fa-google text-base"></i>
+          <span>使用 Google 帳號登入驗證</span>
+        </button>
+        <a href="index.html" class="block w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline text-xs text-muted hover:text-ink transition">
+          返回公開攻略首頁
+        </a>
+      </div>
+
+      <!-- 已登入但不在白名單內 -->
+      <div id="gateDeniedBox" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-base border border-champagne/40 text-left space-y-2 text-xs">
+          <div class="text-champagne font-semibold">⚠️ 此帳號尚未開通地圖權限</div>
+          <div class="text-muted">目前登入信箱：<span id="deniedEmail" class="font-mono text-ink break-all"></span></div>
+          <p class="text-muted leading-relaxed pt-1">
+            若你已匯款買斷，請點擊下方按鈕複製你的登入信箱並私訊站長 LINE（<span class="text-champagne font-mono">@646yhwyz</span>），開通後重新整理頁面即可進入。
+          </p>
+        </div>
+
+        <button onclick="copyDeniedEmail()" class="w-full py-3 px-4 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-regular fa-copy"></i>
+          <span>一鍵複製開通申請訊息（含我的 Email）</span>
+        </button>
+
+        <div class="flex gap-2">
+          <button onclick="location.reload()" class="flex-1 py-2.5 px-3 rounded-xl bg-elevated hover:bg-hairline text-xs text-ink border border-hairline transition cursor-pointer">
+            已開通，重新整理
+          </button>
+          <button onclick="logoutUser()" class="flex-1 py-2.5 px-3 rounded-xl bg-base hover:bg-elevated text-xs text-muted border border-hairline transition cursor-pointer">
+            切換其他 Google 帳號
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 頂部導覽與會員狀態列 ==================== -->
+  <header class="h-14 bg-base/95 backdrop-blur-md border-b border-hairline px-3 sm:px-5 flex items-center justify-between gap-2 z-40 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="index.html" class="px-2 py-1 rounded bg-card hover:bg-elevated border border-hairline text-xs text-muted hover:text-ink flex items-center gap-1.5 transition shrink-0" title="返回攻略首頁">
+        <i class="fa-solid fa-arrow-left text-champagne"></i>
+        <span class="hidden sm:inline">攻略首頁</span>
+      </a>
+      <div class="flex items-baseline gap-2 truncate">
+        <span class="font-serif font-bold text-ink text-sm sm:text-base truncate">2486旅砲兵營｜會員實戰地圖</span>
+        <span class="hidden md:inline-block px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-mono text-[10px]">
+          CLOUD LIVE
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- 站長專屬後台管理按鈕（僅 kitter94@gmail.com 顯示） -->
+      <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-lg bg-elevated hover:bg-hairline border border-champagne/60 text-champagne-light font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-user-shield text-champagne"></i>
+        <span class="hidden sm:inline">站長後台</span>
+      </button>
+
+      <!-- 新增地標按鈕 -->
+      <button id="addPinBtn" onclick="toggleAddPinMode()" class="px-3 py-1.5 rounded-lg bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-plus"></i>
+        <span>新增地標</span>
+      </button>
+
+      <!-- 會員登入狀態按鈕 -->
+      <button onclick="openMemberInfoModal()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-ink flex items-center gap-1.5 transition cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="memberBadge" class="font-mono text-[11px] text-champagne-light max-w-[110px] truncate">VIP</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 分類篩選與圖例列 ==================== -->
+  <div class="bg-card/95 border-b border-hairline px-3 sm:px-5 py-2 flex items-center justify-between gap-3 overflow-x-auto z-30 shrink-0">
+    <div class="flex items-center gap-1.5 shrink-0" id="mapFilters">
+      <button onclick="setFilter('all', this)" class="mfilter-btn px-3 py-1 rounded-md text-xs font-bold bg-champagne text-base cursor-pointer">全部</button>
+      <button onclick="setFilter('ktv', this)" class="mfilter-btn px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">KTV / 夜店 / 龍宮</button>
+      <button onclick="setFilter('spa', this)" class="mfilter-btn px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">洗頭 / 半全套</button>
+      <button onclick="setFilter('gogo', this)" class="mfilter-btn px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">GOGO BAR</button>
+      <button onclick="setFilter('exchange', this)" class="mfilter-btn px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">高匯率金店</button>
+      <button onclick="setFilter('food', this)" class="mfilter-btn px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">美食 / 續攤</button>
+    </div>
+
+    <div class="hidden lg:flex items-center gap-4 text-[11px] text-muted shrink-0">
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-champagne inline-block"></span>站長官方認證</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-elevated border border-champagne inline-block"></span>會員共創回報</span>
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>避雷 / 臨檢警報</span>
+    </div>
+  </div>
+
+  <!-- ==================== 主地圖與側邊/底部抽屜容器 ==================== -->
+  <div class="relative flex-1 flex overflow-hidden">
+    <div id="map"></div>
+
+    <!-- 新增地標提示橫幅 -->
+    <div id="addPinBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-elevated/95 backdrop-blur-md border border-champagne px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm">
+      <i class="fa-solid fa-crosshairs text-champagne animate-pulse"></i>
+      <span class="text-ink font-medium">請直接點擊地圖上的店家位置插旗</span>
+      <button onclick="toggleAddPinMode(false)" class="px-2.5 py-1 rounded bg-card text-muted hover:text-ink text-xs border border-hairline cursor-pointer">取消</button>
+    </div>
+
+    <!-- 左側快速列表 -->
+    <aside id="listDrawer" class="hidden md:flex flex-col w-80 bg-card/95 backdrop-blur-md border-r border-hairline z-20 shrink-0">
+      <div class="p-3.5 border-b border-hairline flex items-center justify-between">
+        <span class="text-xs font-mono text-champagne uppercase tracking-wider">VERIFIED SPOTS (<span id="spotCount">0</span>)</span>
+        <span class="text-[10px] font-mono text-muted">即時雲端同步</span>
+      </div>
+      <div id="spotList" class="flex-1 overflow-y-auto divide-y divide-hairline"></div>
+    </aside>
+
+    <!-- 右側 / 底部 店家詳情與會員評論抽屜 -->
+    <section id="detailDrawer" class="hidden absolute md:static inset-x-0 bottom-0 md:inset-auto md:w-[400px] max-h-[78vh] md:max-h-none bg-card border-t md:border-t-0 md:border-l border-hairline z-30 flex flex-col shadow-2xl rounded-t-2xl md:rounded-none">
+      <div class="p-4 sm:p-5 border-b border-hairline flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div class="flex items-center gap-2 mb-1.5" id="detailBadges"></div>
+          <h2 id="detailTitle" class="font-serif text-xl font-bold text-ink">店家名稱</h2>
+          <p id="detailAddress" class="text-xs text-muted mt-1 flex items-center gap-1.5"></p>
+        </div>
+        <button onclick="closeDetail()" class="w-8 h-8 rounded-lg bg-base hover:bg-elevated border border-hairline flex items-center justify-center text-muted hover:text-ink shrink-0 cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+        <div class="p-3.5 rounded-xl bg-base border border-hairline space-y-2 text-xs">
+          <div class="flex justify-between gap-2">
+            <span class="text-muted shrink-0">參考消費 / 匯率</span>
+            <span id="detailPrice" class="font-mono font-semibold text-champagne text-right"></span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-muted shrink-0">情報來源 / 狀態</span>
+            <span id="detailAuthor" class="text-ink text-right"></span>
+          </div>
+          <p id="detailDesc" class="text-muted leading-relaxed pt-2 border-t border-hairline"></p>
+        </div>
+
+        <!-- 站長專屬單筆地標審核操作列 -->
+        <div id="adminSpotControls" class="hidden p-3 rounded-xl bg-elevated border border-champagne/40 space-y-2">
+          <div class="text-[11px] font-mono text-champagne uppercase">ADMIN CONTROLS // 站長管理</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="adminPromoteSpot()" class="py-2 px-2.5 rounded-lg bg-champagne/15 hover:bg-champagne/25 border border-champagne/50 text-champagne-light font-medium cursor-pointer">
+              👑 升為官方認證
+            </button>
+            <button onclick="adminToggleBookable()" class="py-2 px-2.5 rounded-lg bg-base hover:bg-card border border-hairline text-ink cursor-pointer">
+              🔄 切換代訂按鈕
+            </button>
+            <button onclick="adminMarkAlert()" class="py-2 px-2.5 rounded-lg bg-red-950/70 hover:bg-red-900/70 border border-red-500/40 text-red-200 cursor-pointer">
+              ⚠️ 標記避雷警告
+            </button>
+            <button onclick="adminDeleteSpot()" class="py-2 px-2.5 rounded-lg bg-base hover:bg-red-950/60 border border-hairline text-red-400 cursor-pointer">
+              🗑️ 刪除此地標
+            </button>
+          </div>
+        </div>
+
+        <!-- 導流核心按鈕 -->
+        <div id="detailActions" class="space-y-2"></div>
+
+        <!-- 會員即時戰報與評論區 -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-mono tracking-wider text-champagne uppercase">
+              MEMBER REVIEWS // 會員即時回報 (<span id="commentCount">0</span>)
+            </h3>
+          </div>
+
+          <form onsubmit="submitComment(event)" class="mb-4 p-3 rounded-xl bg-base border border-hairline space-y-2.5">
+            <div class="flex items-center gap-2">
+              <select id="commentTag" class="px-2.5 py-1.5 rounded-lg bg-card border border-hairline text-xs text-ink focus:outline-none focus:border-champagne">
+                <option value="推薦實測">👍 推薦實測</option>
+                <option value="可出台情報">🔥 可出台情報</option>
+                <option value="匯率/價格更新">💰 匯率/價格更新</option>
+                <option value="避雷警告">⚠️ 避雷/灌單警告</option>
+              </select>
+              <span class="text-[11px] text-muted truncate">以 <span id="commentUserLabel" class="text-champagne-light font-mono">VIP</span> 發佈</span>
+            </div>
+            <textarea id="commentInput" rows="2" required placeholder="回報最新戰況：例如昨晚妹子素質、是否可出台、換匯匯率或有無灌單..." class="w-full px-3 py-2 rounded-lg bg-card border border-hairline text-xs text-ink placeholder-muted focus:outline-none focus:border-champagne"></textarea>
+            <button type="submit" id="submitCommentBtn" class="w-full py-2 rounded-lg bg-champagne/15 hover:bg-champagne/25 border border-champagne/50 text-champagne-light text-xs font-semibold transition cursor-pointer">
+              送出現場戰報評論
+            </button>
+          </form>
+
+          <div id="commentList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 手機版左下角列表切換按鈕 -->
+    <button onclick="toggleMobileList()" class="md:hidden fixed bottom-5 left-4 z-20 px-3.5 py-2.5 rounded-xl bg-card/95 backdrop-blur-md border border-champagne/50 text-ink text-xs font-medium shadow-xl flex items-center gap-2">
+      <i class="fa-solid fa-list-ul text-champagne"></i>
+      <span>地標清單</span>
+    </button>
+  </div>
+
+  <!-- ==================== 新增地標彈窗 Modal ==================== -->
+  <div id="newSpotModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-hairline rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="closeNewSpotModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg hover:bg-elevated flex items-center justify-center text-muted hover:text-ink cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-xs font-mono text-champagne uppercase mb-1">CONTRIBUTE SPOT</div>
+      <h3 class="font-serif text-lg font-bold text-ink mb-1">會員共創｜新增地圖座標</h3>
+      <p class="text-xs text-muted mb-4">座標：<span id="newSpotCoords" class="font-mono text-champagne-light"></span></p>
+
+      <form onsubmit="saveNewSpot(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-muted mb-1">店家 / 地點名稱 *</label>
+          <input id="newSpotName" type="text" required placeholder="例如：某間新發現的洗頭店 / 安全 GOGO BAR" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-muted mb-1">分類 *</label>
+            <select id="newSpotCat" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne">
+              <option value="ktv">KTV / 夜店 / 龍宮</option>
+              <option value="spa">洗頭 / 半全套</option>
+              <option value="gogo">GOGO BAR</option>
+              <option value="exchange">高匯率金店</option>
+              <option value="food">美食 / 續攤</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-muted mb-1">地標性質 *</label>
+            <select id="newSpotType" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne">
+              <option value="member">📍 會員推薦實測</option>
+              <option value="alert">⚠️ 避雷 / 黑店警告</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-muted mb-1">參考消費 / 匯率行情 *</label>
+          <input id="newSpotPrice" type="text" required placeholder="例如：Lady Drink 25萬 / 人均約 500萬" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne" />
+        </div>
+
+        <div>
+          <label class="block text-muted mb-1">地址或地標位置備註</label>
+          <input id="newSpotAddr" type="text" placeholder="例如：范五老街中段 / 第1郡巷弄內" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne" />
+        </div>
+
+        <div>
+          <label class="block text-muted mb-1">實測心得 / 避坑重點 *</label>
+          <textarea id="newSpotDesc" rows="3" required placeholder="寫下你親自踩點的真實體驗、妹子素質、有無灌單或推薦理由..." class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne"></textarea>
+        </div>
+
+        <button type="submit" id="saveSpotBtn" class="w-full py-3 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs transition cursor-pointer">
+          發布地標到會員地圖
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 站長專屬後台管理 Modal ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-champagne/50 rounded-2xl max-w-lg w-full p-6 relative max-h-[88vh] flex flex-col">
+      <button onclick="closeAdminModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg hover:bg-elevated flex items-center justify-center text-muted hover:text-ink cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-xs font-mono text-champagne uppercase mb-1">ADMIN DASHBOARD</div>
+      <h3 class="font-serif text-lg font-bold text-ink mb-4">站長白名單與地圖總管</h3>
+
+      <div class="overflow-y-auto space-y-5 pr-1 text-xs">
+        <!-- 1. 開通新買斷會員 -->
+        <form onsubmit="adminAddVipUser(event)" class="p-4 rounded-xl bg-base border border-hairline space-y-3">
+          <div class="font-bold text-ink">① 開通新買斷會員權限</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="newVipEmail" type="email" required placeholder="會員 Google Email *" class="px-3 py-2 rounded-lg bg-card border border-hairline text-ink focus:outline-none focus:border-champagne" />
+            <input id="newVipAlias" type="text" required placeholder="稱呼代號（如 VIP #002 台北阿明）*" class="px-3 py-2 rounded-lg bg-card border border-hairline text-ink focus:outline-none focus:border-champagne" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-champagne hover:bg-champagne-light text-base font-bold transition cursor-pointer">
+            立即加入白名單並開通
+          </button>
+        </form>
+
+        <!-- 2. 已開通白名單列表 -->
+        <div class="p-4 rounded-xl bg-base border border-hairline space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-ink">② 已開通會員白名單 (<span id="vipListCount">0</span>)</span>
+          </div>
+          <div id="vipUserList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <!-- 3. 首次初始化預設地標 -->
+        <div class="p-4 rounded-xl bg-base border border-hairline space-y-2">
+          <div class="font-bold text-ink">③ 資料庫初始化工具</div>
+          <p class="text-muted leading-relaxed">
+            若你的雲端地圖目前是空的，點擊下方按鈕可一鍵把 13 個預設實戰地標（57、LUCKY 2000、LV、102、龍宮、Fetti、VVIP 洗頭、檳城金店等）寫入雲端資料庫。
+          </p>
+          <button onclick="seedDefaultSpotsToFirestore()" class="w-full py-2.5 rounded-lg bg-elevated hover:bg-hairline border border-champagne/40 text-champagne-light font-semibold transition cursor-pointer">
+            一鍵匯入 13 個初始實戰地標到雲端
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 會員個人資訊彈窗 ==================== -->
+  <div id="memberInfoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-hairline rounded-2xl max-w-sm w-full p-6 relative text-xs space-y-4">
+      <button onclick="closeMemberInfoModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg hover:bg-elevated flex items-center justify-center text-muted hover:text-ink cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div>
+        <div class="text-xs font-mono text-champagne uppercase mb-1">VIP PASS</div>
+        <h3 class="font-serif text-lg font-bold text-ink">已驗證買斷會員</h3>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-base border border-hairline space-y-2">
+        <div class="flex justify-between">
+          <span class="text-muted">會員代號</span>
+          <span id="infoAlias" class="font-mono text-champagne-light font-semibold"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-muted shrink-0">綁定信箱</span>
+          <span id="infoEmail" class="font-mono text-ink truncate"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-muted">權限狀態</span>
+          <span class="text-emerald-400 font-semibold">永久買斷有效</span>
+        </div>
+      </div>
+
+      <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-base hover:bg-elevated border border-hairline text-muted hover:text-ink transition cursor-pointer">
+        登出帳號
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 提示訊息 Toast ==================== -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-elevated text-ink text-xs font-medium border border-champagne/50 shadow-2xl flex items-center gap-2">
+    <i class="fa-solid fa-check text-champagne"></i>
+    <span id="toastMsg">已複製</span>
+  </div>
+
+  <!-- ==================== Firebase SDK 與即時同步邏輯 ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, arrayUnion, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBrR3oFA0J1kiCuE4b_VeMpwuM5CwppzWQ",
+      authDomain: "vip-map-f48a4.firebaseapp.com",
+      projectId: "vip-map-f48a4",
+      storageBucket: "vip-map-f48a4.firebasestorage.app",
+      messagingSenderId: "899897681163",
+      appId: "1:899897681163:web:247d59501fc5918535ae0e",
+      measurementId: "G-GTZHK2KJMM"
+    };
+
+    const ADMIN_EMAIL = "kitter94@gmail.com";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const DEFAULT_SPOTS = [
+      {
+        id: 'spot-57',
+        name: '57（薄紗 KTV）',
+        category: 'ktv',
+        type: 'official',
+        bookable: true,
+        lat: 10.7654,
+        lng: 106.6915,
+        address: '57 Phạm Viết Chánh, Cầu Ông Lãnh, Hồ Chí Minh',
+        price: '坐檯 150萬 / 桌面 250-350萬 / 短500 長800',
+        author: '站長官方認證',
+        desc: '胡志明薄紗 K 指標店家。現場推銷 100 萬脫衣秀舞 CP 值低建議直接略過。提前找站長代訂可篩選可出台名單。',
+        comments: [
+          { user: 'VIP #001（站長）', tag: '推薦實測', time: '2026-12-20', text: '週末晚上 8 點前沒訂位很容易沒大包廂，要衝的兄弟建議下午先敲我卡位。' }
+        ]
+      },
+      {
+        id: 'spot-lucky2000',
+        name: 'LUCKY 2000（裸 K）',
+        category: 'ktv',
+        type: 'official',
+        bookable: true,
+        lat: 10.7478,
+        lng: 106.6335,
+        address: '175 Đ. Chợ Lớn, Bình Phú, Hồ Chí Minh',
+        price: '坐檯 120萬 / 桌面 150-200萬（不出台）',
+        author: '站長官方認證',
+        desc: '進場約 1 小時全脫只剩小丁字褲，包廂互動尺度最大，小姐基本不出台，預算極好控制。',
+        comments: []
+      },
+      {
+        id: 'spot-lv',
+        name: 'LV（頂級禮服 K）',
+        category: 'ktv',
+        type: 'official',
+        bookable: true,
+        lat: 10.7582,
+        lng: 106.6789,
+        address: '214 Lê Hồng Phong, Chợ Quán, Hồ Chí Minh',
+        price: '坐檯 150萬 / 桌面 300-400萬 / 短500 長800',
+        author: '站長官方認證',
+        desc: '全胡志明市顏值最高小模網美聚集地，包廂極致高級，排檯容易選擇困難。',
+        comments: []
+      },
+      {
+        id: 'spot-102',
+        name: '102（禮服 K 轉台雙飛）',
+        category: 'ktv',
+        type: 'official',
+        bookable: true,
+        lat: 10.7725,
+        lng: 106.6838,
+        address: '102A Cao Thắng, Phường Bàn Cờ, Quận 3, Hồ Chí Minh',
+        price: '轉台方案 100萬×2 / 短500 長800',
+        author: '站長官方認證',
+        desc: '必玩「轉台方案」點兩位小姐共 200 萬，遇場內客少時兩位會同時陪你，多花 50 萬享受雌競樂趣。',
+        comments: []
+      },
+      {
+        id: 'spot-dragon',
+        name: '龍宮（泳池派對多人混戰）',
+        category: 'ktv',
+        type: 'official',
+        bookable: true,
+        lat: 10.7336,
+        lng: 106.6892,
+        address: '18–20 Đường số 6A, KDC Trung Sơn, Bình Chánh',
+        price: '單人550萬 / 3人以上中包520萬 / 4人以上大包550萬（120分鐘 2發）',
+        author: '站長官方認證',
+        desc: '解鎖泳池派對與多人混戰指標名店，所有方案均含 120 分鐘 2 發，熱門時段務必提前代訂包廂。',
+        comments: []
+      },
+      {
+        id: 'spot-fetti',
+        name: 'Fetti（夜店打野）',
+        category: 'ktv',
+        type: 'official',
+        bookable: true,
+        lat: 10.7695,
+        lng: 106.7018,
+        address: '16 Nguyễn Công Trứ, Sài Gòn, Hồ Chí Minh',
+        price: '無包廂 200-300萬 / 平日包廂 590-2000萬 / 假日 790-3000萬',
+        author: '站長官方認證',
+        desc: '胡志明熱門夜店打野點，氣氛炸裂。帶團或週末建議透過站長提前代訂包廂卡位。',
+        comments: []
+      },
+      {
+        id: 'spot-vvip-spa',
+        name: 'VVIP 越式洗頭（兩人四手）',
+        category: 'spa',
+        type: 'official',
+        bookable: true,
+        lat: 10.7689,
+        lng: 106.6978,
+        address: '31 Đặng Thị Nhu, Quận 1, Hồ Chí Minh',
+        price: '兩人四手 138萬 / 120分鐘',
+        author: '站長官方認證',
+        desc: '站長私心最愛陽光行程！店員多數會中文好互動，推薦 138 萬兩人四手方案（1人做臉挖耳、1人按摩）。',
+        comments: []
+      },
+      {
+        id: 'spot-kieu-trinh',
+        name: 'KIỀU TRINH（半套名店）',
+        category: 'spa',
+        type: 'official',
+        bookable: false,
+        lat: 10.7905,
+        lng: 106.6962,
+        address: '36 Đinh Tiên Hoàng, Tân Định, Hồ Chí Minh',
+        price: '單人1次120萬 / 2次220萬 / 無限260萬 / 雙人400萬',
+        author: '站長官方認證',
+        desc: '知名半套會館，服務結束後贈送 30 分鐘腳底按摩，純情報分享自行前往即可。',
+        comments: []
+      },
+      {
+        id: 'spot-angel-sap',
+        name: 'Angel Sap（魚缸選妃全套）',
+        category: 'spa',
+        type: 'official',
+        bookable: false,
+        lat: 10.7682,
+        lng: 106.6928,
+        address: '17 Đỗ Quang Đẩu, Bến Thành, Hồ Chí Minh',
+        price: '標準全套 300萬 / 60分鐘 1次',
+        author: '站長官方認證',
+        desc: '少數仍有全套服務店家，現場直接魚缸選妃不盲抽，適合最後一天上機前安排分手砲。',
+        comments: []
+      },
+      {
+        id: 'spot-ha-tam',
+        name: 'Hà Tâm Jewelry（檳城市場旁金店）',
+        category: 'exchange',
+        type: 'official',
+        bookable: false,
+        lat: 10.7722,
+        lng: 106.6975,
+        address: '2 Nguyễn An Ninh, Bến Thành, Quận 1, Hồ Chí Minh',
+        price: '美金大鈔（百元無摺痕）匯率最優',
+        author: '站長官方認證',
+        desc: '胡志明市區公認匯率最好的換匯金店之一，人潮較多，點清鈔票收進貼身包包再離開。',
+        comments: []
+      },
+      {
+        id: 'spot-gogo-safe',
+        name: 'Bùi Viện 實測安全 GOGO BAR 據點',
+        category: 'gogo',
+        type: 'member',
+        bookable: false,
+        lat: 10.7674,
+        lng: 106.6939,
+        address: 'Bùi Viện 步行街中段（會員座標）',
+        price: 'Lady Drink 約 20-25萬 / 帶回總預算 500-600萬',
+        author: 'VIP #002（會員共創）',
+        desc: '有先確認酒水菜單明碼標價的店，先點一杯測試互動再決定要不要帶走，切記每杯都要核對帳單。',
+        comments: []
+      },
+      {
+        id: 'spot-alert-demo',
+        name: '【避雷警告】范五老街巷口強拉客酒吧',
+        category: 'gogo',
+        type: 'alert',
+        bookable: false,
+        lat: 10.7666,
+        lng: 106.6922,
+        address: 'Đề Thám 與 Bùi Viện 交叉口附近',
+        price: '容易被灌隱藏服務費與天價果盤',
+        author: '避雷回報',
+        desc: '門口有人熱情拉客說免低消、妹子主動貼上來狂點 Shot 的店千萬別進，結帳帳單會直接灌到上千萬。',
+        comments: []
+      },
+      {
+        id: 'spot-pho-hoa',
+        name: 'Phở Hòa Pasteur（落地回血老牌河粉）',
+        category: 'food',
+        type: 'official',
+        bookable: false,
+        lat: 10.7888,
+        lng: 106.6908,
+        address: '260C Pasteur, Phường 8, Quận 3, Hồ Chí Minh',
+        price: '人均約 9–12 萬 VND',
+        author: '站長官方認證',
+        desc: '湯頭清甜不油膩，生牛肉河粉配上油條與香草，白天宿醉或開戰前墊胃首選。',
+        comments: []
+      }
+    ];
+
+    const CAT_LABELS = {
+      ktv: 'KTV / 夜店 / 龍宮',
+      spa: '洗頭 / 半全套',
+      gogo: 'GOGO BAR',
+      exchange: '高匯率金店',
+      food: '美食 / 續攤'
+    };
+
+    let currentUser = null;
+    let vipProfile = null;
+    let isAdmin = false;
+    let spots = [];
+    let activeFilter = 'all';
+    let activeSpotId = null;
+    let isAddPinMode = false;
+    let pendingLatLng = null;
+    let unsubscribeSpots = null;
+    let unsubscribeVips = null;
+
+    // ==================== Leaflet 地圖初始化 ====================
+    const map = L.map('map', {
+      center: [10.7715, 106.6930],
+      zoom: 14,
+      zoomControl: true
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO | 2486旅砲兵營',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    const markersLayer = L.layerGroup().addTo(map);
+
+    map.on('click', function(e) {
+      if (!isAddPinMode) return;
+      pendingLatLng = e.latlng;
+      document.getElementById('newSpotCoords').textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      document.getElementById('newSpotModal').classList.remove('hidden');
+      toggleAddPinMode(false);
+    });
+
+    // ==================== 驗證與白名單檢查 ====================
+    onAuthStateChanged(auth, async (user) => {
+      const gateLoading = document.getElementById('gateLoading');
+      const gateLoginBox = document.getElementById('gateLoginBox');
+      const gateDeniedBox = document.getElementById('gateDeniedBox');
+
+      gateLoading.classList.add('hidden');
+
+      if (!user) {
+        currentUser = null;
+        vipProfile = null;
+        isAdmin = false;
+        gateLoginBox.classList.remove('hidden');
+        gateDeniedBox.classList.add('hidden');
+        document.getElementById('authGate').classList.remove('hidden');
+        return;
+      }
+
+      currentUser = user;
+      const emailKey = user.email.toLowerCase().trim();
+      isAdmin = (emailKey === ADMIN_EMAIL);
+
+      try {
+        const vipRef = doc(db, "vip_users", emailKey);
+        const vipSnap = await getDoc(vipRef);
+
+        if (isAdmin) {
+          // 自動確保站長帳號存在於白名單
+          if (!vipSnap.exists()) {
+            await setDoc(vipRef, {
+              email: emailKey,
+              alias: "VIP #001（站長）",
+              role: "admin",
+              createdAt: serverTimestamp()
+            });
+          }
+          vipProfile = vipSnap.exists() ? vipSnap.data() : { email: emailKey, alias: "VIP #001（站長）", role: "admin" };
+          unlockMapApp();
+        } else if (vipSnap.exists()) {
+          vipProfile = vipSnap.data();
+          unlockMapApp();
+        } else {
+          // 已登入但不在白名單內
+          document.getElementById('deniedEmail').textContent = emailKey;
+          gateLoginBox.classList.add('hidden');
+          gateDeniedBox.classList.remove('hidden');
+          document.getElementById('authGate').classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("資料庫連線異常，請確認 Firestore 已建立");
+      }
+    });
+
+    function unlockMapApp() {
+      document.getElementById('authGate').classList.add('hidden');
+      const alias = vipProfile.alias || currentUser.email.split('@')[0];
+      const shortBadge = alias.split('（')[0];
+
+      document.getElementById('memberBadge').textContent = shortBadge;
+      document.getElementById('commentUserLabel').textContent = shortBadge;
+      document.getElementById('infoAlias').textContent = alias;
+      document.getElementById('infoEmail').textContent = currentUser.email;
+      document.getElementById('watermarkText').textContent = `${shortBadge} (${currentUser.email}) // 2486旅砲兵營`;
+
+      if (isAdmin) {
+        document.getElementById('adminPanelBtn').classList.remove('hidden');
+        document.getElementById('adminSpotControls').classList.remove('hidden');
+        subscribeVipUsers();
+      }
+
+      subscribeSpots();
+      setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    // ==================== 即時監聽 Firestore 地標資料 ====================
+    function subscribeSpots() {
+      if (unsubscribeSpots) unsubscribeSpots();
+      const q = query(collection(db, "spots"));
+      unsubscribeSpots = onSnapshot(q, async (snapshot) => {
+        if (snapshot.empty && isAdmin) {
+          // 首次站長登入自動匯入 13 個預設地標
+          await seedDefaultSpotsToFirestore(true);
+          return;
+        }
+        spots = snapshot.docs.map(d => ({ id: d.id, ...d.data(), comments: d.data().comments || [] }));
+        // 官方認證排前面
+        spots.sort((a, b) => (a.type === 'official' ? -1 : 1) - (b.type === 'official' ? -1 : 1));
+        renderMapAndList();
+        if (activeSpotId) {
+          const stillExists = spots.find(s => s.id === activeSpotId);
+          if (stillExists) openDetail(activeSpotId);
+          else closeDetail();
+        }
+      });
+    }
+
+    function subscribeVipUsers() {
+      if (unsubscribeVips) unsubscribeVips();
+      unsubscribeVips = onSnapshot(collection(db, "vip_users"), (snapshot) => {
+        const list = snapshot.docs.map(d => d.data());
+        document.getElementById('vipListCount').textContent = list.length;
+        const container = document.getElementById('vipUserList');
+        container.innerHTML = list.map(u => `
+          <div class="p-2.5 rounded-lg bg-card border border-hairline flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-ink truncate">${u.alias}</div>
+              <div class="font-mono text-[11px] text-muted truncate">${u.email}</div>
+            </div>
+            ${u.email !== ADMIN_EMAIL
+              ? `<button onclick="adminRemoveVip('${u.email}')" class="px-2 py-1 rounded bg-red-950/70 text-red-300 text-[11px] shrink-0 cursor-pointer">移除</button>`
+              : `<span class="text-[10px] font-mono text-champagne shrink-0">ADMIN</span>`}
+          </div>
+        `).join('');
+      });
+    }
+
+    // ==================== 渲染地圖圖標與側邊欄 ====================
+    function createMarkerIcon(type) {
+      let cls = 'pin-official';
+      let iconHtml = '<i class="fa-solid fa-crown text-xs"></i>';
+      if (type === 'member') {
+        cls = 'pin-member';
+        iconHtml = '<i class="fa-solid fa-location-dot text-xs"></i>';
+      } else if (type === 'alert') {
+        cls = 'pin-alert';
+        iconHtml = '<i class="fa-solid fa-triangle-exclamation text-xs"></i>';
+      }
+      return L.divIcon({
+        className: '',
+        html: `<div class="custom-pin ${cls} w-8 h-8">${iconHtml}</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+    }
+
+    function renderMapAndList() {
+      markersLayer.clearLayers();
+      const spotListEl = document.getElementById('spotList');
+      spotListEl.innerHTML = '';
+
+      const filtered = spots.filter(s => activeFilter === 'all' || s.category === activeFilter);
+      document.getElementById('spotCount').textContent = filtered.length;
+
+      filtered.forEach(spot => {
+        const marker = L.marker([spot.lat, spot.lng], { icon: createMarkerIcon(spot.type) });
+        marker.on('click', () => openDetail(spot.id));
+        marker.addTo(markersLayer);
+
+        const typeDot = spot.type === 'official'
+          ? '<span class="w-2 h-2 rounded-full bg-champagne shrink-0"></span>'
+          : spot.type === 'alert'
+            ? '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>'
+            : '<span class="w-2 h-2 rounded-full bg-elevated border border-champagne shrink-0"></span>';
+
+        const item = document.createElement('button');
+        item.className = `w-full text-left p-3.5 hover:bg-elevated/80 transition flex flex-col gap-1 cursor-pointer ${activeSpotId === spot.id ? 'bg-elevated border-l-2 border-champagne' : ''}`;
+        item.onclick = () => {
+          map.flyTo([spot.lat, spot.lng], 16, { duration: 0.6 });
+          openDetail(spot.id);
+          if (window.innerWidth < 768) {
+            document.getElementById('listDrawer').classList.add('hidden');
+          }
+        };
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${typeDot}
+              <span class="text-xs font-bold text-ink truncate">${escapeHtml(spot.name)}</span>
+            </div>
+            <span class="text-[10px] font-mono text-muted shrink-0">${(spot.comments || []).length} 則戰報</span>
+          </div>
+          <div class="text-[11px] text-champagne-light font-mono truncate pl-4">${escapeHtml(spot.price)}</div>
+          <div class="text-[11px] text-muted truncate pl-4">${CAT_LABELS[spot.category] || '其他'}</div>
+        `;
+        spotListEl.appendChild(item);
+      });
+    }
+
+    // ==================== 詳情抽屜與評論 ====================
+    function openDetail(spotId) {
+      const spot = spots.find(s => s.id === spotId);
+      if (!spot) return;
+      activeSpotId = spotId;
+
+      const badgesEl = document.getElementById('detailBadges');
+      let typeBadge = '<span class="px-2 py-0.5 rounded bg-champagne/15 border border-champagne/40 text-champagne text-[10px] font-semibold">👑 站長官方認證</span>';
+      if (spot.type === 'member') {
+        typeBadge = '<span class="px-2 py-0.5 rounded bg-elevated border border-champagne/40 text-champagne-light text-[10px]">📍 會員共創情報</span>';
+      } else if (spot.type === 'alert') {
+        typeBadge = '<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/50 text-red-300 text-[10px] font-semibold">⚠️ 避雷警報</span>';
+      }
+      badgesEl.innerHTML = `${typeBadge}<span class="px-2 py-0.5 rounded bg-base border border-hairline text-muted text-[10px]">${CAT_LABELS[spot.category] || '其他'}</span>`;
+
+      document.getElementById('detailTitle').textContent = spot.name;
+      document.getElementById('detailAddress').innerHTML = `<i class="fa-solid fa-location-dot text-champagne/80"></i><span>${escapeHtml(spot.address || '胡志明市')}</span>`;
+      document.getElementById('detailPrice').textContent = spot.price;
+      document.getElementById('detailAuthor').textContent = spot.author;
+      document.getElementById('detailDesc').textContent = spot.desc;
+
+      const actionsEl = document.getElementById('detailActions');
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' ' + (spot.address || ''))}`;
+
+      let bookingBtnHtml = '';
+      if (spot.bookable) {
+        bookingBtnHtml = `
+          <button onclick="copyLineBooking('站長你好，我想預約【${spot.name.replace(/'/g, '')}】，請協助確認時段與包廂！')" class="w-full py-3 px-4 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+            <i class="fa-brands fa-line text-sm"></i>
+            <span>一鍵複製預約訊息並找站長訂位（@646yhwyz）</span>
+          </button>
+        `;
+      }
+
+      actionsEl.innerHTML = `
+        ${bookingBtnHtml}
+        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-ink font-medium flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-diamond-turn-right text-champagne"></i>
+          <span>開啟 Google Maps / Grab 導航座標 ↗</span>
+        </a>
+      `;
+
+      renderComments(spot);
+      document.getElementById('detailDrawer').classList.remove('hidden');
+      renderMapAndList();
+    }
+
+    function closeDetail() {
+      activeSpotId = null;
+      document.getElementById('detailDrawer').classList.add('hidden');
+      renderMapAndList();
+    }
+
+    function renderComments(spot) {
+      const comments = spot.comments || [];
+      document.getElementById('commentCount').textContent = comments.length;
+      const listEl = document.getElementById('commentList');
+
+      if (comments.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-muted text-center py-4 bg-base rounded-xl border border-hairline">尚無會員戰報，歡迎搶頭香留下最新實測！</div>';
+        return;
+      }
+
+      // 最新留言顯示在最上方
+      const reversed = [...comments].reverse();
+      listEl.innerHTML = reversed.map(c => {
+        const isAlert = (c.tag || '').includes('避雷');
+        const tagClass = isAlert ? 'text-red-300 bg-red-950/80 border-red-500/40' : 'text-champagne-light bg-champagne/10 border-champagne/30';
+        return `
+          <div class="p-3 rounded-xl bg-base border border-hairline space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-semibold text-ink">${escapeHtml(c.user)}</span>
+              <span class="text-[10px] font-mono text-muted">${escapeHtml(c.time)}</span>
+            </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded border text-[10px] ${tagClass}">${escapeHtml(c.tag)}</span>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">${escapeHtml(c.text)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitComment(e) {
+      e.preventDefault();
+      if (!activeSpotId || !vipProfile) return;
+      const input = document.getElementById('commentInput');
+      const btn = document.getElementById('submitCommentBtn');
+      const tag = document.getElementById('commentTag').value;
+      const text = input.value.trim();
+      if (!text) return;
+
+      btn.disabled = true;
+      btn.textContent = "送出中...";
+
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const spotRef = doc(db, "spots", activeSpotId);
+        await updateDoc(spotRef, {
+          comments: arrayUnion({
+            user: vipProfile.alias || currentUser.email,
+            tag: tag,
+            time: today,
+            text: text
+          })
+        });
+        input.value = '';
+        showToast('現場戰報已同步發布給所有會員！');
+      } catch (err) {
+        console.error(err);
+        showToast('送出失敗，請檢查網路或資料庫規則');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出現場戰報評論";
+      }
+    }
+
+    // ==================== 新增地標寫入 Firestore ====================
+    function toggleAddPinMode(forceState) {
+      isAddPinMode = typeof forceState === 'boolean' ? forceState : !isAddPinMode;
+      const banner = document.getElementById('addPinBanner');
+      const mapEl = document.getElementById('map');
+      if (isAddPinMode) {
+        banner.classList.remove('hidden');
+        mapEl.style.cursor = 'crosshair';
+        closeDetail();
+      } else {
+        banner.classList.add('hidden');
+        mapEl.style.cursor = '';
+      }
+    }
+
+    function closeNewSpotModal() {
+      document.getElementById('newSpotModal').classList.add('hidden');
+      pendingLatLng = null;
+    }
+
+    async function saveNewSpot(e) {
+      e.preventDefault();
+      if (!pendingLatLng || !vipProfile) return;
+
+      const btn = document.getElementById('saveSpotBtn');
+      btn.disabled = true;
+      btn.textContent = "發布中...";
+
+      try {
+        const name = document.getElementById('newSpotName').value.trim();
+        const category = document.getElementById('newSpotCat').value;
+        const type = isAdmin && document.getElementById('newSpotType').value === 'member'
+          ? 'official'
+          : document.getElementById('newSpotType').value;
+        const price = document.getElementById('newSpotPrice').value.trim();
+        const address = document.getElementById('newSpotAddr').value.trim() || '會員地圖自訂座標';
+        const desc = document.getElementById('newSpotDesc').value.trim();
+
+        const docRef = await addDoc(collection(db, "spots"), {
+          name,
+          category,
+          type,
+          bookable: false,
+          lat: pendingLatLng.lat,
+          lng: pendingLatLng.lng,
+          address,
+          price,
+          author: isAdmin ? '站長官方認證' : `${vipProfile.alias}（共創新增）`,
+          desc,
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+
+        closeNewSpotModal();
+        e.target.reset();
+        activeSpotId = docRef.id;
+        showToast('新地標已同步發布到雲端地圖！');
+      } catch (err) {
+        console.error(err);
+        showToast('新增失敗，請確認 Firestore 權限設定');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "發布地標到會員地圖";
+      }
+    }
+
+    // ==================== 站長專屬管理功能 ====================
+    async function seedDefaultSpotsToFirestore(silent = false) {
+      if (!isAdmin) return;
+      try {
+        for (const s of DEFAULT_SPOTS) {
+          const { id, ...data } = s;
+          await setDoc(doc(db, "spots", id), data);
+        }
+        if (!silent) showToast('已成功匯入 13 個預設實戰地標！');
+      } catch (err) {
+        console.error(err);
+        showToast('匯入失敗，請檢查 Firestore 資料庫狀態');
+      }
+    }
+
+    async function adminAddVipUser(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const email = document.getElementById('newVipEmail').value.toLowerCase().trim();
+      const alias = document.getElementById('newVipAlias').value.trim();
+      if (!email || !alias) return;
+
+      try {
+        await setDoc(doc(db, "vip_users", email), {
+          email,
+          alias,
+          role: email === ADMIN_EMAIL ? 'admin' : 'member',
+          createdAt: serverTimestamp()
+        });
+        document.getElementById('newVipEmail').value = '';
+        document.getElementById('newVipAlias').value = '';
+        showToast(`已開通會員：${alias}`);
+      } catch (err) {
+        console.error(err);
+        showToast('開通失敗，請稍後再試');
+      }
+    }
+
+    async function adminRemoveVip(email) {
+      if (!isAdmin || email === ADMIN_EMAIL) return;
+      if (!confirm(`確定要移除 ${email} 的地圖存取權限嗎？`)) return;
+      await deleteDoc(doc(db, "vip_users", email));
+      showToast('已移除該帳號權限');
+    }
+
+    async function adminPromoteSpot() {
+      if (!isAdmin || !activeSpotId) return;
+      await updateDoc(doc(db, "spots", activeSpotId), {
+        type: 'official',
+        author: '站長官方認證'
+      });
+      showToast('已升級為站長官方認證地標');
+    }
+
+    async function adminToggleBookable() {
+      if (!isAdmin || !activeSpotId) return;
+      const spot = spots.find(s => s.id === activeSpotId);
+      await updateDoc(doc(db, "spots", activeSpotId), {
+        bookable: !spot.bookable
+      });
+      showToast(spot.bookable ? '已隱藏代訂按鈕' : '已開啟站長代訂按鈕');
+    }
+
+    async function adminMarkAlert() {
+      if (!isAdmin || !activeSpotId) return;
+      await updateDoc(doc(db, "spots", activeSpotId), {
+        type: 'alert'
+      });
+      showToast('已標記為紅色避雷警告');
+    }
+
+    async function adminDeleteSpot() {
+      if (!isAdmin || !activeSpotId) return;
+      if (!confirm('確定要永久刪除這個地標嗎？')) return;
+      const targetId = activeSpotId;
+      closeDetail();
+      await deleteDoc(doc(db, "spots", targetId));
+      showToast('已刪除該地標');
+    }
+
+    // ==================== 登入 / 登出與共用工具 ====================
+    async function loginWithGoogle() {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        showToast('登入視窗已取消或網域尚未加入授權清單');
+      }
+    }
+
+    async function logoutUser() {
+      await signOut(auth);
+      closeMemberInfoModal();
+      showToast('已登出帳號');
+    }
+
+    function copyDeniedEmail() {
+      const email = currentUser ? currentUser.email : '';
+      copyLineBooking(`站長你好，我已申請開通 2486 會員地圖，我的登入信箱是：${email}`);
+    }
+
+    function setFilter(cat, btn) {
+      activeFilter = cat;
+      document.querySelectorAll('.mfilter-btn').forEach(b => {
+        b.classList.remove('bg-champagne', 'text-base', 'font-bold');
+        b.classList.add('bg-base', 'text-muted', 'border', 'border-hairline');
+      });
+      btn.classList.remove('bg-base', 'text-muted', 'border', 'border-hairline');
+      btn.classList.add('bg-champagne', 'text-base', 'font-bold');
+      renderMapAndList();
+    }
+
+    function toggleMobileList() {
+      const drawer = document.getElementById('listDrawer');
+      drawer.classList.toggle('hidden');
+      drawer.classList.toggle('fixed');
+      drawer.classList.toggle('inset-0');
+      drawer.classList.toggle('z-40');
+      drawer.classList.toggle('w-full');
+    }
+
+    function copyLineBooking(msg) {
+      const fullText = `${msg}（站長 LINE：@646yhwyz）`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).then(() => {
+          showToast('已複製訊息與站長 LINE：@646yhwyz');
+        });
+      } else {
+        showToast('請加站長 LINE ID：@646yhwyz');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // 暴露函式給 HTML onclick
+    window.loginWithGoogle = loginWithGoogle;
+    window.logoutUser = logoutUser;
+    window.copyDeniedEmail = copyDeniedEmail;
+    window.setFilter = setFilter;
+    window.toggleAddPinMode = toggleAddPinMode;
+    window.closeNewSpotModal = closeNewSpotModal;
+    window.saveNewSpot = saveNewSpot;
+    window.closeDetail = closeDetail;
+    window.submitComment = submitComment;
+    window.toggleMobileList = toggleMobileList;
+    window.copyLineBooking = copyLineBooking;
+    window.openAdminModal = () => document.getElementById('adminModal').classList.remove('hidden');
+    window.closeAdminModal = () => document.getElementById('adminModal').classList.add('hidden');
+    window.openMemberInfoModal = () => document.getElementById('memberInfoModal').classList.remove('hidden');
+    window.closeMemberInfoModal = () => document.getElementById('memberInfoModal').classList.add('hidden');
+    window.adminAddVipUser = adminAddVipUser;
+    window.adminRemoveVip = adminRemoveVip;
+    window.adminPromoteSpot = adminPromoteSpot;
+    window.adminToggleBookable = adminToggleBookable;
+    window.adminMarkAlert = adminMarkAlert;
+    window.adminDeleteSpot = adminDeleteSpot;
+    window.seedDefaultSpotsToFirestore = seedDefaultSpotsToFirestore;
+  </script>
+</body>
+</html>
