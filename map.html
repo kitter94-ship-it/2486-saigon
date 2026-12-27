@@ -66,6 +66,9 @@
       z-index: 1;
       background: #0E0E10;
     }
+    .leaflet-tile-pane {
+      filter: invert(92%) hue-rotate(180deg) brightness(92%) contrast(95%);
+    }
     .leaflet-control-zoom a {
       background-color: #151518 !important;
       color: #F2EFE9 !important;
@@ -721,11 +724,23 @@
       zoomControl: true
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO | 2486旅砲兵營',
-      subdomains: 'abcd',
+    const primaryLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors | 2486旅砲兵營',
       maxZoom: 19
-    }).addTo(map);
+    });
+    const fallbackLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '&copy; Esri | 2486旅砲兵營',
+      maxZoom: 19
+    });
+    let fallbackSwitched = false;
+    primaryLayer.on('tileerror', () => {
+      if (!fallbackSwitched) {
+        fallbackSwitched = true;
+        map.removeLayer(primaryLayer);
+        fallbackLayer.addTo(map);
+      }
+    });
+    primaryLayer.addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
 
