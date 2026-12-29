@@ -236,6 +236,7 @@
       <button onclick="setFilter('ktv', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">KTV</button>
       <button onclick="setFilter('club', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">夜店</button>
       <button onclick="setFilter('spa', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">按摩</button>
+      <button onclick="setFilter('hair_spa', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">洗頭按摩</button>
       <button onclick="setFilter('half_full', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">半全套</button>
       <button onclick="setFilter('gogo', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">GOGO BAR</button>
       <button onclick="setFilter('exchange', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">換匯金店</button>
@@ -381,6 +382,7 @@
               <option value="ktv">KTV</option>
               <option value="club">夜店</option>
               <option value="spa">按摩</option>
+              <option value="hair_spa">洗頭按摩</option>
               <option value="half_full">半全套</option>
               <option value="gogo">GOGO BAR</option>
               <option value="exchange">換匯金店</option>
@@ -455,7 +457,7 @@
             若你的雲端地圖目前是空的，點擊下方按鈕可一鍵把 13 個預設實戰地標（57、LUCKY 2000、LV、102、龍宮、Fetti、VVIP 洗頭、檳城金店等）寫入雲端資料庫。
           </p>
           <button onclick="seedDefaultSpotsToFirestore()" class="w-full py-2.5 rounded-lg bg-elevated hover:bg-hairline border border-champagne/40 text-champagne-light font-semibold transition cursor-pointer">
-            一鍵匯入 13 個初始實戰地標到雲端
+            一鍵匯入 / 同步更新 13 個預設地標到雲端
           </button>
         </div>
       </div>
@@ -614,8 +616,8 @@
       },
       {
         id: 'spot-vvip-spa',
-        name: 'VVIP 越式洗頭（兩人四手）',
-        category: 'spa',
+        name: 'VVIP King 越式洗頭（兩人四手）',
+        category: 'hair_spa',
         type: 'official',
         bookable: true,
         lat: 10.7689,
@@ -716,6 +718,7 @@
       ktv: 'KTV',
       club: '夜店',
       spa: '按摩',
+      hair_spa: '洗頭按摩',
       half_full: '半全套',
       gogo: 'GOGO BAR',
       exchange: '換匯金店',
@@ -909,7 +912,14 @@
       const spotListEl = document.getElementById('spotList');
       spotListEl.innerHTML = '';
 
-      const filtered = spots.filter(s => { const cat = s.category === 'dragon' ? 'spa' : (s.category === 'food' || s.category === 'hangout' ? 'restaurant' : s.category); return activeFilter === 'all' || cat === activeFilter; });
+      const normalizeCat = (s) => {
+        if (s.id === 'spot-vvip-spa' || (s.name && /vvip\s*king|越式洗頭/i.test(s.name))) return 'hair_spa';
+        if (s.id === 'spot-fetti' || (s.name && s.name.includes('夜店'))) return 'club';
+        if (s.category === 'dragon') return 'spa';
+        if (s.category === 'food' || s.category === 'hangout') return 'restaurant';
+        return s.category;
+      };
+      const filtered = spots.filter(s => activeFilter === 'all' || normalizeCat(s) === activeFilter);
       document.getElementById('spotCount').textContent = filtered.length;
 
       filtered.forEach(spot => {
@@ -942,7 +952,7 @@
             <span class="text-[10px] font-mono text-muted shrink-0">${(spot.comments || []).length} 則戰報</span>
           </div>
           <div class="text-[11px] text-champagne-light font-mono truncate pl-4">${escapeHtml(spot.price)}</div>
-          <div class="text-[11px] text-muted truncate pl-4">${CAT_LABELS[spot.category] || '其他'}</div>
+          <div class="text-[11px] text-muted truncate pl-4">${CAT_LABELS[normalizeCat(spot)] || '其他'}</div>
         `;
         spotListEl.appendChild(item);
       });
@@ -961,7 +971,8 @@
       } else if (spot.type === 'alert') {
         typeBadge = '<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/50 text-red-300 text-[10px] font-semibold">⚠️ 避雷警報</span>';
       }
-      badgesEl.innerHTML = `${typeBadge}<span class="px-2 py-0.5 rounded bg-base border border-hairline text-muted text-[10px]">${CAT_LABELS[spot.category] || '其他'}</span>`;
+      const resolvedCat = (spot.id === 'spot-vvip-spa' || (spot.name && /vvip\s*king|越式洗頭/i.test(spot.name))) ? 'hair_spa' : ((spot.id === 'spot-fetti' || (spot.name && spot.name.includes('夜店'))) ? 'club' : (spot.category === 'dragon' ? 'spa' : ((spot.category === 'food' || spot.category === 'hangout') ? 'restaurant' : spot.category)));
+      badgesEl.innerHTML = `${typeBadge}<span class="px-2 py-0.5 rounded bg-base border border-hairline text-muted text-[10px]">${CAT_LABELS[resolvedCat] || '其他'}</span>`;
 
       document.getElementById('detailTitle').textContent = spot.name;
       document.getElementById('detailAddress').innerHTML = `<i class="fa-solid fa-location-dot text-champagne/80"></i><span>${escapeHtml(spot.address || '胡志明市')}</span>`;
