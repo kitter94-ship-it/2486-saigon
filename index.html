@@ -76,20 +76,17 @@
   <!-- ==================== 極簡頂部導覽列 ==================== -->
   <header class="sticky top-0 z-40 bg-base/90 backdrop-blur-md border-b border-hairline">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- 品牌識別 -->
-      <a href="#intro" class="flex items-center gap-3 group shrink-0">
-        <span class="px-2.5 py-1 rounded border border-champagne/40 text-champagne font-mono text-xs font-semibold tracking-widest">
+      <!-- 左側：2486 徽章 ＋ 冒險者地圖按鈕 -->
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <a href="#intro" class="px-2.5 py-1 rounded border border-champagne/40 text-champagne font-mono text-xs font-semibold tracking-widest hover:bg-champagne/10 transition" title="回到頂部">
           2486
-        </span>
-        <div class="flex items-baseline gap-2.5">
-          <span class="font-serif text-ink font-bold tracking-wider text-base sm:text-lg">
-            2486旅砲兵營
-          </span>
-          <span class="text-xs text-muted hidden sm:inline tracking-widest">
-            SAIGON FIELD GUIDE
-          </span>
-        </div>
-      </a>
+        </a>
+
+        <a href="map.html" class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-champagne hover:bg-champagne-light text-base text-xs font-bold flex items-center gap-1.5 transition shadow-sm" title="進入實戰買斷會員互動地圖">
+          <i class="fa-solid fa-map-location-dot text-[11px]"></i>
+          <span>冒險者地圖</span>
+        </a>
+      </div>
 
       <!-- 桌機版極簡導覽 -->
       <nav class="hidden md:flex items-center gap-7 text-xs tracking-wider text-muted">
