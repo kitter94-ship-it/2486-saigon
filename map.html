@@ -112,6 +112,12 @@
       color: #FECACA;
       border: 2px solid #EF4444;
     }
+    .pin-housing {
+      background: linear-gradient(135deg, #065F46, #047857);
+      color: #FEF3C7;
+      border: 2px solid #C5A880;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28), 0 6px 16px rgba(0, 0, 0, 0.75);
+    }
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -246,9 +252,11 @@
       <button onclick="setFilter('gogo', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">GOGO BAR</button>
       <button onclick="setFilter('exchange', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">換匯金店</button>
       <button onclick="setFilter('restaurant', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">餐廳</button>
+      <button onclick="setFilter('housing', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 hover:text-ink cursor-pointer">🏠 站長房源</button>
     </div>
 
     <div class="hidden lg:flex items-center gap-4 text-[11px] text-muted shrink-0">
+      <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 border border-champagne inline-block"></span>站長房源</span>
       <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-champagne inline-block"></span>站長官方認證</span>
       <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-elevated border border-champagne inline-block"></span>會員共創回報</span>
       <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>避雷 / 臨檢警報</span>
@@ -312,6 +320,9 @@
           <div class="grid grid-cols-2 gap-2 text-xs">
             <button onclick="adminPromoteSpot()" class="py-2 px-2.5 rounded-lg bg-champagne/15 hover:bg-champagne/25 border border-champagne/50 text-champagne-light font-medium cursor-pointer">
               👑 升為官方認證
+            </button>
+            <button onclick="adminMarkHousing()" class="py-2 px-2.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 font-medium cursor-pointer">
+              🏠 設為站長房源
             </button>
             <button onclick="adminToggleBookable()" class="py-2 px-2.5 rounded-lg bg-base hover:bg-card border border-hairline text-ink cursor-pointer">
               🔄 切換代訂按鈕
@@ -394,12 +405,14 @@
               <option value="gogo">GOGO BAR</option>
               <option value="exchange">換匯金店</option>
               <option value="restaurant">餐廳</option>
+              <option value="housing">🏠 站長房源</option>
             </select>
           </div>
           <div>
             <label class="block text-muted mb-1">地標性質 *</label>
             <select id="newSpotType" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne">
               <option value="member">📍 會員推薦實測</option>
+              <option value="housing" id="newSpotTypeHousingOpt" class="hidden">🏠 站長房源（專屬圖標）</option>
               <option value="alert">⚠️ 避雷 / 黑店警告</option>
             </select>
           </div>
@@ -745,7 +758,8 @@
       half_full: '半全套',
       gogo: 'GOGO BAR',
       exchange: '換匯金店',
-      restaurant: '餐廳'
+      restaurant: '餐廳',
+      housing: '站長房源'
     };
 
     let currentUser = null;
@@ -863,6 +877,7 @@
         document.getElementById('adminPanelBtn').classList.remove('hidden');
         document.getElementById('adminSpotControls').classList.remove('hidden');
         document.getElementById('newSpotBookableWrap').classList.remove('hidden');
+        document.getElementById('newSpotTypeHousingOpt').classList.remove('hidden');
         subscribeVipUsers();
       }
 
@@ -881,8 +896,9 @@
           return;
         }
         spots = snapshot.docs.map(d => ({ id: d.id, ...d.data(), comments: d.data().comments || [] }));
-        // 官方認證排前面
-        spots.sort((a, b) => (a.type === 'official' ? -1 : 1) - (b.type === 'official' ? -1 : 1));
+        // 站長房源與官方認證排前面
+        const rank = (s) => (s.type === 'housing' || s.category === 'housing') ? 0 : (s.type === 'official' ? 1 : 2);
+        spots.sort((a, b) => rank(a) - rank(b));
         renderMapAndList();
         if (activeSpotId) {
           const stillExists = spots.find(s => s.id === activeSpotId);
@@ -913,10 +929,15 @@
     }
 
     // ==================== 渲染地圖圖標與側邊欄 ====================
-    function createMarkerIcon(type) {
+    function createMarkerIcon(type, category) {
       let cls = 'pin-official';
       let iconHtml = '<i class="fa-solid fa-crown text-xs"></i>';
-      if (type === 'member') {
+      let size = 32;
+      if (type === 'housing' || category === 'housing') {
+        cls = 'pin-housing';
+        iconHtml = '<i class="fa-solid fa-house-chimney text-xs"></i>';
+        size = 34;
+      } else if (type === 'member') {
         cls = 'pin-member';
         iconHtml = '<i class="fa-solid fa-location-dot text-xs"></i>';
       } else if (type === 'alert') {
@@ -925,9 +946,9 @@
       }
       return L.divIcon({
         className: '',
-        html: `<div class="custom-pin ${cls} w-8 h-8">${iconHtml}</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
+        html: `<div class="custom-pin ${cls}" style="width:${size}px;height:${size}px;">${iconHtml}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
       });
     }
 
@@ -937,6 +958,7 @@
       spotListEl.innerHTML = '';
 
       const normalizeCat = (s) => {
+        if (s.type === 'housing' || s.category === 'housing') return 'housing';
         if (s.id === 'spot-vvip-spa' || (s.name && /vvip\s*king|越式洗頭/i.test(s.name))) return 'hair_spa';
         if (s.id === 'spot-fetti' || (s.name && s.name.includes('夜店'))) return 'club';
         if (s.category === 'spa' || s.category === 'dragon') return 'half_full';
@@ -947,15 +969,17 @@
       document.getElementById('spotCount').textContent = filtered.length;
 
       filtered.forEach(spot => {
-        const marker = L.marker([spot.lat, spot.lng], { icon: createMarkerIcon(spot.type) });
+        const marker = L.marker([spot.lat, spot.lng], { icon: createMarkerIcon(spot.type, spot.category) });
         marker.on('click', () => openDetail(spot.id));
         marker.addTo(markersLayer);
 
-        const typeDot = spot.type === 'official'
-          ? '<span class="w-2 h-2 rounded-full bg-champagne shrink-0"></span>'
-          : spot.type === 'alert'
-            ? '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>'
-            : '<span class="w-2 h-2 rounded-full bg-elevated border border-champagne shrink-0"></span>';
+        const typeDot = (spot.type === 'housing' || spot.category === 'housing')
+          ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-champagne shrink-0"></span>'
+          : spot.type === 'official'
+            ? '<span class="w-2 h-2 rounded-full bg-champagne shrink-0"></span>'
+            : spot.type === 'alert'
+              ? '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>'
+              : '<span class="w-2 h-2 rounded-full bg-elevated border border-champagne shrink-0"></span>';
 
         const item = document.createElement('button');
         item.className = `w-full text-left p-3.5 hover:bg-elevated/80 transition flex flex-col gap-1 cursor-pointer ${activeSpotId === spot.id ? 'bg-elevated border-l-2 border-champagne' : ''}`;
@@ -990,12 +1014,14 @@
 
       const badgesEl = document.getElementById('detailBadges');
       let typeBadge = '<span class="px-2 py-0.5 rounded bg-champagne/15 border border-champagne/40 text-champagne text-[10px] font-semibold">👑 站長官方認證</span>';
-      if (spot.type === 'member') {
+      if (spot.type === 'housing' || spot.category === 'housing') {
+        typeBadge = '<span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/50 text-emerald-300 text-[10px] font-semibold">🏠 站長房源</span>';
+      } else if (spot.type === 'member') {
         typeBadge = '<span class="px-2 py-0.5 rounded bg-elevated border border-champagne/40 text-champagne-light text-[10px]">📍 會員共創情報</span>';
       } else if (spot.type === 'alert') {
         typeBadge = '<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/50 text-red-300 text-[10px] font-semibold">⚠️ 避雷警報</span>';
       }
-      const resolvedCat = (spot.id === 'spot-vvip-spa' || (spot.name && /vvip\s*king|越式洗頭/i.test(spot.name))) ? 'hair_spa' : ((spot.id === 'spot-fetti' || (spot.name && spot.name.includes('夜店'))) ? 'club' : ((spot.category === 'spa' || spot.category === 'dragon') ? 'half_full' : ((spot.category === 'food' || spot.category === 'hangout') ? 'restaurant' : spot.category)));
+      const resolvedCat = (spot.type === 'housing' || spot.category === 'housing') ? 'housing' : ((spot.id === 'spot-vvip-spa' || (spot.name && /vvip\s*king|越式洗頭/i.test(spot.name))) ? 'hair_spa' : ((spot.id === 'spot-fetti' || (spot.name && spot.name.includes('夜店'))) ? 'club' : ((spot.category === 'spa' || spot.category === 'dragon') ? 'half_full' : ((spot.category === 'food' || spot.category === 'hangout') ? 'restaurant' : spot.category))));
       badgesEl.innerHTML = `${typeBadge}<span class="px-2 py-0.5 rounded bg-base border border-hairline text-muted text-[10px]">${CAT_LABELS[resolvedCat] || '其他'}</span>`;
 
       document.getElementById('detailTitle').textContent = spot.name;
@@ -1175,10 +1201,13 @@
 
       try {
         const name = document.getElementById('newSpotName').value.trim();
-        const category = document.getElementById('newSpotCat').value;
-        const type = isAdmin && document.getElementById('newSpotType').value === 'member'
-          ? 'official'
-          : document.getElementById('newSpotType').value;
+        let category = document.getElementById('newSpotCat').value;
+        const rawType = document.getElementById('newSpotType').value;
+        let type = isAdmin && rawType === 'member' ? 'official' : rawType;
+        if (category === 'housing' || type === 'housing') {
+          category = 'housing';
+          type = 'housing';
+        }
         const price = document.getElementById('newSpotPrice').value.trim();
         const address = document.getElementById('newSpotAddr').value.trim() || '會員地圖自訂座標';
         const desc = document.getElementById('newSpotDesc').value.trim();
@@ -1196,7 +1225,7 @@
           lng: pendingLatLng.lng,
           address,
           price,
-          author: isAdmin ? '站長官方認證' : `${vipProfile.alias}（共創新增）`,
+          author: type === 'housing' ? '站長精選房源' : (isAdmin ? '站長官方認證' : `${vipProfile.alias}（共創新增）`),
           desc,
           comments: [],
           createdAt: serverTimestamp()
@@ -1267,6 +1296,16 @@
         author: '站長官方認證'
       });
       showToast('已升級為站長官方認證地標');
+    }
+
+    async function adminMarkHousing() {
+      if (!isAdmin || !activeSpotId) return;
+      await updateDoc(doc(db, "spots", activeSpotId), {
+        type: 'housing',
+        category: 'housing',
+        author: '站長精選房源'
+      });
+      showToast('已設為「🏠 站長房源」專屬圖標');
     }
 
     async function adminToggleBookable() {
@@ -1397,6 +1436,7 @@
     window.adminAddVipUser = adminAddVipUser;
     window.adminRemoveVip = adminRemoveVip;
     window.adminPromoteSpot = adminPromoteSpot;
+    window.adminMarkHousing = adminMarkHousing;
     window.adminToggleBookable = adminToggleBookable;
     window.adminToggleGroupJoin = adminToggleGroupJoin;
     window.adminMarkAlert = adminMarkAlert;
