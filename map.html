@@ -209,6 +209,12 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
+      <!-- 一鍵湊團 Telegram 飛機群按鈕 -->
+      <a href="https://t.me/+mWgcQXxS140wZGRl" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-elevated border border-champagne/50 text-champagne-light font-semibold text-xs flex items-center gap-1.5 transition" title="加入 Telegram 飛機群湊團">
+        <i class="fa-brands fa-telegram text-champagne text-sm"></i>
+        <span class="hidden sm:inline">一鍵湊團</span>
+      </a>
+
       <!-- 站長專屬後台管理按鈕（僅 kitter94@gmail.com 顯示） -->
       <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-lg bg-elevated hover:bg-hairline border border-champagne/60 text-champagne-light font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer">
         <i class="fa-solid fa-user-shield text-champagne"></i>
@@ -235,7 +241,6 @@
       <button onclick="setFilter('all', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs font-bold bg-champagne text-base cursor-pointer">全部</button>
       <button onclick="setFilter('ktv', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">KTV</button>
       <button onclick="setFilter('club', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">夜店</button>
-      <button onclick="setFilter('spa', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">按摩</button>
       <button onclick="setFilter('hair_spa', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">洗頭按摩</button>
       <button onclick="setFilter('half_full', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">半全套</button>
       <button onclick="setFilter('gogo', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">GOGO BAR</button>
@@ -311,6 +316,9 @@
             <button onclick="adminToggleBookable()" class="py-2 px-2.5 rounded-lg bg-base hover:bg-card border border-hairline text-ink cursor-pointer">
               🔄 切換代訂按鈕
             </button>
+            <button onclick="adminToggleGroupJoin()" class="py-2 px-2.5 rounded-lg bg-base hover:bg-card border border-hairline text-ink cursor-pointer">
+              ✈️ 切換湊團按鈕
+            </button>
             <button onclick="adminMarkAlert()" class="py-2 px-2.5 rounded-lg bg-red-950/70 hover:bg-red-900/70 border border-red-500/40 text-red-200 cursor-pointer">
               ⚠️ 標記避雷警告
             </button>
@@ -381,7 +389,6 @@
             <select id="newSpotCat" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne">
               <option value="ktv">KTV</option>
               <option value="club">夜店</option>
-              <option value="spa">按摩</option>
               <option value="hair_spa">洗頭按摩</option>
               <option value="half_full">半全套</option>
               <option value="gogo">GOGO BAR</option>
@@ -411,6 +418,17 @@
         <div>
           <label class="block text-muted mb-1">實測心得 / 避坑重點 *</label>
           <textarea id="newSpotDesc" rows="3" required placeholder="寫下你親自踩點的真實體驗、妹子素質、有無灌單或推薦理由..." class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-champagne"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          <label class="inline-flex items-center gap-2 text-ink cursor-pointer select-none">
+            <input id="newSpotGroupJoinable" type="checkbox" class="rounded border-hairline bg-base text-champagne focus:ring-champagne" />
+            <span>✈️ 顯示「一鍵湊團」飛機群按鈕</span>
+          </label>
+          <label id="newSpotBookableWrap" class="hidden inline-flex items-center gap-2 text-ink cursor-pointer select-none">
+            <input id="newSpotBookable" type="checkbox" class="rounded border-hairline bg-base text-champagne focus:ring-champagne" />
+            <span>👑 顯示「站長代訂」LINE 按鈕</span>
+          </label>
         </div>
 
         <button type="submit" id="saveSpotBtn" class="w-full py-3 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs transition cursor-pointer">
@@ -534,6 +552,7 @@
         category: 'ktv',
         type: 'official',
         bookable: true,
+        groupJoinable: true,
         lat: 10.7654,
         lng: 106.6915,
         address: '57 Phạm Viết Chánh, Cầu Ông Lãnh, Hồ Chí Minh',
@@ -550,6 +569,7 @@
         category: 'ktv',
         type: 'official',
         bookable: true,
+        groupJoinable: true,
         lat: 10.7478,
         lng: 106.6335,
         address: '175 Đ. Chợ Lớn, Bình Phú, Hồ Chí Minh',
@@ -564,6 +584,7 @@
         category: 'ktv',
         type: 'official',
         bookable: true,
+        groupJoinable: true,
         lat: 10.7582,
         lng: 106.6789,
         address: '214 Lê Hồng Phong, Chợ Quán, Hồ Chí Minh',
@@ -578,6 +599,7 @@
         category: 'ktv',
         type: 'official',
         bookable: true,
+        groupJoinable: true,
         lat: 10.7725,
         lng: 106.6838,
         address: '102A Cao Thắng, Phường Bàn Cờ, Quận 3, Hồ Chí Minh',
@@ -589,9 +611,10 @@
       {
         id: 'spot-dragon',
         name: '龍宮（泳池派對多人混戰）',
-        category: 'spa',
+        category: 'half_full',
         type: 'official',
         bookable: true,
+        groupJoinable: true,
         lat: 10.7336,
         lng: 106.6892,
         address: '18–20 Đường số 6A, KDC Trung Sơn, Bình Chánh',
@@ -606,6 +629,7 @@
         category: 'club',
         type: 'official',
         bookable: true,
+        groupJoinable: true,
         lat: 10.7695,
         lng: 106.7018,
         address: '16 Nguyễn Công Trứ, Sài Gòn, Hồ Chí Minh',
@@ -717,7 +741,6 @@
     const CAT_LABELS = {
       ktv: 'KTV',
       club: '夜店',
-      spa: '按摩',
       hair_spa: '洗頭按摩',
       half_full: '半全套',
       gogo: 'GOGO BAR',
@@ -839,6 +862,7 @@
       if (isAdmin) {
         document.getElementById('adminPanelBtn').classList.remove('hidden');
         document.getElementById('adminSpotControls').classList.remove('hidden');
+        document.getElementById('newSpotBookableWrap').classList.remove('hidden');
         subscribeVipUsers();
       }
 
@@ -915,7 +939,7 @@
       const normalizeCat = (s) => {
         if (s.id === 'spot-vvip-spa' || (s.name && /vvip\s*king|越式洗頭/i.test(s.name))) return 'hair_spa';
         if (s.id === 'spot-fetti' || (s.name && s.name.includes('夜店'))) return 'club';
-        if (s.category === 'dragon') return 'spa';
+        if (s.category === 'spa' || s.category === 'dragon') return 'half_full';
         if (s.category === 'food' || s.category === 'hangout') return 'restaurant';
         return s.category;
       };
@@ -971,7 +995,7 @@
       } else if (spot.type === 'alert') {
         typeBadge = '<span class="px-2 py-0.5 rounded bg-red-950 border border-red-500/50 text-red-300 text-[10px] font-semibold">⚠️ 避雷警報</span>';
       }
-      const resolvedCat = (spot.id === 'spot-vvip-spa' || (spot.name && /vvip\s*king|越式洗頭/i.test(spot.name))) ? 'hair_spa' : ((spot.id === 'spot-fetti' || (spot.name && spot.name.includes('夜店'))) ? 'club' : (spot.category === 'dragon' ? 'spa' : ((spot.category === 'food' || spot.category === 'hangout') ? 'restaurant' : spot.category)));
+      const resolvedCat = (spot.id === 'spot-vvip-spa' || (spot.name && /vvip\s*king|越式洗頭/i.test(spot.name))) ? 'hair_spa' : ((spot.id === 'spot-fetti' || (spot.name && spot.name.includes('夜店'))) ? 'club' : ((spot.category === 'spa' || spot.category === 'dragon') ? 'half_full' : ((spot.category === 'food' || spot.category === 'hangout') ? 'restaurant' : spot.category)));
       badgesEl.innerHTML = `${typeBadge}<span class="px-2 py-0.5 rounded bg-base border border-hairline text-muted text-[10px]">${CAT_LABELS[resolvedCat] || '其他'}</span>`;
 
       document.getElementById('detailTitle').textContent = spot.name;
@@ -993,8 +1017,19 @@
         `;
       }
 
+      let groupBtnHtml = '';
+      if (spot.groupJoinable) {
+        groupBtnHtml = `
+          <a href="https://t.me/+mWgcQXxS140wZGRl" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-elevated hover:bg-hairline border border-champagne/60 text-champagne-light font-bold text-xs flex items-center justify-center gap-2 transition">
+            <i class="fa-brands fa-telegram text-champagne text-sm"></i>
+            <span>一鍵湊團｜加入飛機群找兄弟開局 ↗</span>
+          </a>
+        `;
+      }
+
       actionsEl.innerHTML = `
         ${bookingBtnHtml}
+        ${groupBtnHtml}
         <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-ink font-medium flex items-center justify-center gap-2 transition">
           <i class="fa-solid fa-diamond-turn-right text-champagne"></i>
           <span>開啟 Google Maps / Grab 導航座標 ↗</span>
@@ -1148,11 +1183,15 @@
         const address = document.getElementById('newSpotAddr').value.trim() || '會員地圖自訂座標';
         const desc = document.getElementById('newSpotDesc').value.trim();
 
+        const groupJoinable = Boolean(document.getElementById('newSpotGroupJoinable')?.checked);
+        const bookable = isAdmin ? Boolean(document.getElementById('newSpotBookable')?.checked) : false;
+
         const docRef = await addDoc(collection(db, "spots"), {
           name,
           category,
           type,
-          bookable: false,
+          bookable,
+          groupJoinable,
           lat: pendingLatLng.lat,
           lng: pendingLatLng.lng,
           address,
@@ -1237,6 +1276,15 @@
         bookable: !spot.bookable
       });
       showToast(spot.bookable ? '已隱藏代訂按鈕' : '已開啟站長代訂按鈕');
+    }
+
+    async function adminToggleGroupJoin() {
+      if (!isAdmin || !activeSpotId) return;
+      const spot = spots.find(s => s.id === activeSpotId);
+      await updateDoc(doc(db, "spots", activeSpotId), {
+        groupJoinable: !spot.groupJoinable
+      });
+      showToast(spot.groupJoinable ? '已隱藏一鍵湊團按鈕' : '已開啟一鍵湊團按鈕');
     }
 
     async function adminMarkAlert() {
@@ -1350,6 +1398,7 @@
     window.adminRemoveVip = adminRemoveVip;
     window.adminPromoteSpot = adminPromoteSpot;
     window.adminToggleBookable = adminToggleBookable;
+    window.adminToggleGroupJoin = adminToggleGroupJoin;
     window.adminMarkAlert = adminMarkAlert;
     window.adminDeleteSpot = adminDeleteSpot;
     window.seedDefaultSpotsToFirestore = seedDefaultSpotsToFirestore;
