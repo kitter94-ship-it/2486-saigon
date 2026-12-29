@@ -123,6 +123,11 @@
       background: #2A2A30;
       border-radius: 9999px;
     }
+    #spotList {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+    }
   </style>
 </head>
 <body class="font-sans antialiased flex flex-col h-screen">
@@ -254,12 +259,17 @@
     </div>
 
     <!-- 左側快速列表 -->
-    <aside id="listDrawer" class="hidden md:flex flex-col w-80 bg-card/95 backdrop-blur-md border-r border-hairline z-20 shrink-0">
-      <div class="p-3.5 border-b border-hairline flex items-center justify-between">
+    <aside id="listDrawer" class="hidden md:flex flex-col w-80 bg-card/95 backdrop-blur-md border-r border-hairline z-20 shrink-0 max-h-full overflow-hidden">
+      <div class="p-3.5 border-b border-hairline flex items-center justify-between shrink-0">
         <span class="text-xs font-mono text-champagne uppercase tracking-wider">VERIFIED SPOTS (<span id="spotCount">0</span>)</span>
-        <span class="text-[10px] font-mono text-muted">即時雲端同步</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-mono text-muted">即時雲端同步</span>
+          <button type="button" onclick="toggleMobileList(false)" class="md:hidden w-7 h-7 rounded-lg bg-base hover:bg-elevated border border-hairline flex items-center justify-center text-muted hover:text-ink cursor-pointer" title="關閉清單">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
-      <div id="spotList" class="flex-1 overflow-y-auto divide-y divide-hairline"></div>
+      <div id="spotList" class="flex-1 min-h-0 overflow-y-auto divide-y divide-hairline pb-16 md:pb-0"></div>
     </aside>
 
     <!-- 右側 / 底部 店家詳情與會員評論抽屜 -->
@@ -913,7 +923,7 @@
           map.flyTo([spot.lat, spot.lng], 16, { duration: 0.6 });
           openDetail(spot.id);
           if (window.innerWidth < 768) {
-            document.getElementById('listDrawer').classList.add('hidden');
+            toggleMobileList(false);
           }
         };
 
@@ -985,6 +995,13 @@
       renderMapAndList();
     }
 
+    function canDeleteComment(c) {
+      if (!currentUser) return false;
+      if (isAdmin) return true;
+      const myEmail = (currentUser.email || '').toLowerCase().trim();
+      return Boolean(c && c.authorEmail && String(c.authorEmail).toLowerCase().trim() === myEmail);
+    }
+
     function renderComments(spot) {
       const comments = spot.comments || [];
       document.getElementById('commentCount').textContent = comments.length;
@@ -995,16 +1012,22 @@
         return;
       }
 
-      // 最新留言顯示在最上方
-      const reversed = [...comments].reverse();
-      listEl.innerHTML = reversed.map(c => {
+      // 最新留言顯示在最上方，並保留原始索引以便精準刪除
+      const indexed = comments.map((c, idx) => ({ c, idx })).reverse();
+      listEl.innerHTML = indexed.map(({ c, idx }) => {
         const isAlert = (c.tag || '').includes('避雷');
         const tagClass = isAlert ? 'text-red-300 bg-red-950/80 border-red-500/40' : 'text-champagne-light bg-champagne/10 border-champagne/30';
+        const delBtn = canDeleteComment(c)
+          ? `<button type="button" onclick="deleteComment('${spot.id}', ${idx})" class="text-[10px] text-muted hover:text-red-400 transition cursor-pointer" title="刪除評論"><i class="fa-regular fa-trash-can"></i></button>`
+          : '';
         return `
           <div class="p-3 rounded-xl bg-base border border-hairline space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-mono font-semibold text-ink">${escapeHtml(c.user)}</span>
-              <span class="text-[10px] font-mono text-muted">${escapeHtml(c.time)}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono text-muted">${escapeHtml(c.time)}</span>
+                ${delBtn}
+              </div>
             </div>
             <div>
               <span class="inline-block px-2 py-0.5 rounded border text-[10px] ${tagClass}">${escapeHtml(c.tag)}</span>
@@ -1013,6 +1036,26 @@
           </div>
         `;
       }).join('');
+    }
+
+    async function deleteComment(spotId, idx) {
+      const spot = spots.find(s => s.id === spotId);
+      if (!spot || !Array.isArray(spot.comments)) return;
+      const target = spot.comments[idx];
+      if (!target || !canDeleteComment(target)) {
+        showToast('僅站長或留言本人可刪除此評論');
+        return;
+      }
+      if (!confirm('確定要刪除這則評論嗎？')) return;
+
+      const nextComments = spot.comments.filter((_, i) => i !== idx);
+      try {
+        await updateDoc(doc(db, "spots", spotId), { comments: nextComments });
+        showToast('已刪除該則評論');
+      } catch (err) {
+        console.error(err);
+        showToast('刪除失敗，請檢查 Firestore 權限設定');
+      }
     }
 
     async function submitComment(e) {
@@ -1033,6 +1076,7 @@
         await updateDoc(spotRef, {
           comments: arrayUnion({
             user: vipProfile.alias || currentUser.email,
+            authorEmail: (currentUser.email || '').toLowerCase().trim(),
             tag: tag,
             time: today,
             text: text
@@ -1227,13 +1271,16 @@
       renderMapAndList();
     }
 
-    function toggleMobileList() {
+    function toggleMobileList(forceState) {
       const drawer = document.getElementById('listDrawer');
-      drawer.classList.toggle('hidden');
-      drawer.classList.toggle('fixed');
-      drawer.classList.toggle('inset-0');
-      drawer.classList.toggle('z-40');
-      drawer.classList.toggle('w-full');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+      if (shouldOpen) {
+        drawer.classList.remove('hidden', 'w-80', 'z-20');
+        drawer.classList.add('flex', 'fixed', 'inset-0', 'h-[100dvh]', 'z-50', 'w-full');
+      } else {
+        drawer.classList.add('hidden', 'w-80', 'z-20');
+        drawer.classList.remove('flex', 'fixed', 'inset-0', 'h-[100dvh]', 'z-50', 'w-full');
+      }
     }
 
     function copyLineBooking(msg) {
@@ -1275,6 +1322,7 @@
     window.saveNewSpot = saveNewSpot;
     window.closeDetail = closeDetail;
     window.submitComment = submitComment;
+    window.deleteComment = deleteComment;
     window.toggleMobileList = toggleMobileList;
     window.copyLineBooking = copyLineBooking;
     window.openAdminModal = () => document.getElementById('adminModal').classList.remove('hidden');
