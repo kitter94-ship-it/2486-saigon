@@ -133,16 +133,114 @@
 <body class="font-sans antialiased flex flex-col h-screen">
 
   <!-- ==================== 會員浮水印（防截圖外流識別） ==================== -->
-  <div class="flex flex-wrap gap-1.5" id="filterChips">
-          <button onclick="setFilter('all', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-champagne text-base text-[11px] font-bold cursor-pointer">全部</button>
-          <button onclick="setFilter('ktv', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">KTV</button>
-          <button onclick="setFilter('club', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">夜店</button>
-          <button onclick="setFilter('spa', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">按摩</button>
-          <button onclick="setFilter('half_full', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">半全套</button>
-          <button onclick="setFilter('gogo', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">GOGO BAR</button>
-          <button onclick="setFilter('exchange', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">換匯金店</button>
-          <button onclick="setFilter('restaurant', this)" class="filter-chip px-2.5 py-1 rounded-lg bg-base text-muted border border-hairline text-[11px] hover:text-ink cursor-pointer">餐廳</button>
+  <div id="watermarkOverlay" class="pointer-events-none fixed inset-0 z-30 flex items-center justify-center opacity-[0.045] select-none overflow-hidden">
+    <div id="watermarkText" class="font-mono text-2xl sm:text-4xl font-bold tracking-[0.3em] text-champagne -rotate-12 whitespace-nowrap">
+      VIP-2486 // @646yhwyz
+    </div>
+  </div>
+
+  <!-- ==================== 登入與權限驗證閘門 ==================== -->
+  <div id="authGate" class="fixed inset-0 z-50 bg-base flex items-center justify-center p-4">
+    <div class="bg-card border border-hairline rounded-2xl max-w-md w-full p-7 sm:p-8 text-center shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-champagne/40 text-champagne font-mono text-xs tracking-widest mb-4">
+        2486 VIP ACCESS
+      </div>
+      <h1 class="font-serif text-2xl font-bold text-ink mb-2">2486旅砲兵營｜會員實戰地圖</h1>
+      <p id="gateDesc" class="text-xs sm:text-sm text-muted leading-relaxed mb-6">
+        僅限已付費買斷開通權限的會員登入瀏覽。請使用登記開通的 Google 帳號驗證進入。
+      </p>
+
+      <!-- 載入中狀態 -->
+      <div id="gateLoading" class="py-4 text-xs font-mono text-champagne animate-pulse">
+        正在驗證會員通行證...
+      </div>
+
+      <!-- 未登入狀態 -->
+      <div id="gateLoginBox" class="hidden space-y-3">
+        <button onclick="loginWithGoogle()" class="w-full py-3.5 px-5 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-sm flex items-center justify-center gap-2.5 transition cursor-pointer">
+          <i class="fa-brands fa-google text-base"></i>
+          <span>使用 Google 帳號登入驗證</span>
+        </button>
+        <a href="index.html" class="block w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline text-xs text-muted hover:text-ink transition">
+          返回公開攻略首頁
+        </a>
+      </div>
+
+      <!-- 已登入但不在白名單內 -->
+      <div id="gateDeniedBox" class="hidden space-y-4">
+        <div class="p-4 rounded-xl bg-base border border-champagne/40 text-left space-y-2 text-xs">
+          <div class="text-champagne font-semibold">⚠️ 此帳號尚未開通地圖權限</div>
+          <div class="text-muted">目前登入信箱：<span id="deniedEmail" class="font-mono text-ink break-all"></span></div>
+          <p class="text-muted leading-relaxed pt-1">
+            若你已匯款買斷，請點擊下方按鈕複製你的登入信箱並私訊站長 LINE（<span class="text-champagne font-mono">@646yhwyz</span>），開通後重新整理頁面即可進入。
+          </p>
         </div>
+
+        <button onclick="copyDeniedEmail()" class="w-full py-3 px-4 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-regular fa-copy"></i>
+          <span>一鍵複製開通申請訊息（含我的 Email）</span>
+        </button>
+
+        <div class="flex gap-2">
+          <button onclick="location.reload()" class="flex-1 py-2.5 px-3 rounded-xl bg-elevated hover:bg-hairline text-xs text-ink border border-hairline transition cursor-pointer">
+            已開通，重新整理
+          </button>
+          <button onclick="logoutUser()" class="flex-1 py-2.5 px-3 rounded-xl bg-base hover:bg-elevated text-xs text-muted border border-hairline transition cursor-pointer">
+            切換其他 Google 帳號
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 頂部導覽與會員狀態列 ==================== -->
+  <header class="h-14 bg-base/95 backdrop-blur-md border-b border-hairline px-3 sm:px-5 flex items-center justify-between gap-2 z-40 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="index.html" class="px-2 py-1 rounded bg-card hover:bg-elevated border border-hairline text-xs text-muted hover:text-ink flex items-center gap-1.5 transition shrink-0" title="返回攻略首頁">
+        <i class="fa-solid fa-arrow-left text-champagne"></i>
+        <span class="hidden sm:inline">攻略首頁</span>
+      </a>
+      <div class="flex items-baseline gap-2 truncate">
+        <span class="font-serif font-bold text-ink text-sm sm:text-base truncate">2486旅砲兵營｜會員實戰地圖</span>
+        <span class="hidden md:inline-block px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-mono text-[10px]">
+          CLOUD LIVE
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- 站長專屬後台管理按鈕（僅 kitter94@gmail.com 顯示） -->
+      <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-lg bg-elevated hover:bg-hairline border border-champagne/60 text-champagne-light font-semibold text-xs flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-user-shield text-champagne"></i>
+        <span class="hidden sm:inline">站長後台</span>
+      </button>
+
+      <!-- 新增地標按鈕 -->
+      <button id="addPinBtn" onclick="toggleAddPinMode()" class="px-3 py-1.5 rounded-lg bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-plus"></i>
+        <span>新增地標</span>
+      </button>
+
+      <!-- 會員登入狀態按鈕 -->
+      <button onclick="openMemberInfoModal()" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-ink flex items-center gap-1.5 transition cursor-pointer">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="memberBadge" class="font-mono text-[11px] text-champagne-light max-w-[110px] truncate">VIP</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 分類篩選與圖例列 ==================== -->
+  <div class="bg-card/95 border-b border-hairline px-3 sm:px-5 py-2 flex items-center justify-between gap-3 overflow-x-auto z-30 shrink-0">
+    <div class="flex items-center gap-1.5 shrink-0" id="filterChips">
+      <button onclick="setFilter('all', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs font-bold bg-champagne text-base cursor-pointer">全部</button>
+      <button onclick="setFilter('ktv', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">KTV</button>
+      <button onclick="setFilter('club', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">夜店</button>
+      <button onclick="setFilter('spa', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">按摩</button>
+      <button onclick="setFilter('half_full', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">半全套</button>
+      <button onclick="setFilter('gogo', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">GOGO BAR</button>
+      <button onclick="setFilter('exchange', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">換匯金店</button>
+      <button onclick="setFilter('restaurant', this)" class="mfilter-btn filter-chip px-3 py-1 rounded-md text-xs bg-base text-muted border border-hairline hover:text-ink cursor-pointer">餐廳</button>
+    </div>
 
     <div class="hidden lg:flex items-center gap-4 text-[11px] text-muted shrink-0">
       <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-champagne inline-block"></span>站長官方認證</span>
