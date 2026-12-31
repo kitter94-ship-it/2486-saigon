@@ -1097,7 +1097,11 @@
       document.getElementById('detailDesc').textContent = spot.desc;
 
       const actionsEl = document.getElementById('detailActions');
-      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' ' + (spot.address || ''))}`;
+      const hasCoords = Number.isFinite(Number(spot.lat)) && Number.isFinite(Number(spot.lng));
+      const isHousingSpot = spot.type === 'housing' || spot.category === 'housing';
+      const gmapsUrl = isHousingSpot && hasCoords
+        ? `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' ' + (spot.address || ''))}`;
 
       let bookingBtnHtml = '';
       if (spot.bookable) {
