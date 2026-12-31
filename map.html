@@ -330,6 +330,9 @@
             <button onclick="adminMarkHousing()" class="py-2 px-2.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 font-medium cursor-pointer">
               🏠 設為站長房源
             </button>
+            <button id="adminEditHousingBtn" onclick="openEditHousingModal()" class="col-span-2 py-2 px-2.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/60 text-emerald-200 font-semibold cursor-pointer">
+              ✏️ 更正房源地址 / 座標
+            </button>
             <button onclick="adminToggleBookable()" class="py-2 px-2.5 rounded-lg bg-base hover:bg-card border border-hairline text-ink cursor-pointer">
               🔄 切換代訂按鈕
             </button>
@@ -452,6 +455,61 @@
 
         <button type="submit" id="saveSpotBtn" class="w-full py-3 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs transition cursor-pointer">
           發布地標到會員地圖
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== 更正站長房源地址 / 座標 Modal ==================== -->
+  <div id="editHousingModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-emerald-500/50 rounded-2xl max-w-md w-full p-6 relative">
+      <button type="button" onclick="closeEditHousingModal()" class="absolute top-5 right-5 w-8 h-8 rounded-lg hover:bg-elevated flex items-center justify-center text-muted hover:text-ink cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-xs font-mono text-emerald-400 uppercase mb-1">EDIT HOUSING LOCATION</div>
+      <h3 class="font-serif text-lg font-bold text-ink mb-1">更正站長房源地址與座標</h3>
+      <p id="editHousingTargetName" class="text-xs text-muted mb-4 truncate"></p>
+
+      <form onsubmit="saveEditHousing(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-muted mb-1">房源名稱</label>
+          <input id="editHousingName" type="text" required class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div>
+          <label class="block text-muted mb-1">顯示地址 / 社區大樓備註 *</label>
+          <input id="editHousingAddr" type="text" required placeholder="例如：The Manor 2, 91 Nguyễn Hữu Cảnh, Bình Thạnh" class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div>
+          <label class="block text-muted mb-1">貼上 Google Maps 網址或經緯度（自動解析座標）</label>
+          <div class="flex gap-2">
+            <input id="editHousingCoordPaste" type="text" placeholder="貼上 https://maps.google.com/... 或 10.7891, 106.7185" class="flex-1 px-3 py-2 rounded-lg bg-base border border-hairline text-ink font-mono focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="parsePastedCoords()" class="px-3 py-2 rounded-lg bg-elevated hover:bg-hairline border border-emerald-500/40 text-emerald-300 font-semibold shrink-0 cursor-pointer">
+              解析
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-muted mb-1">緯度 Latitude *</label>
+            <input id="editHousingLat" type="number" step="any" required class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink font-mono focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-muted mb-1">經度 Longitude *</label>
+            <input id="editHousingLng" type="number" step="any" required class="w-full px-3 py-2 rounded-lg bg-base border border-hairline text-ink font-mono focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <button type="button" onclick="startRepickHousingOnMap()" class="w-full py-2.5 rounded-lg bg-base hover:bg-elevated border border-champagne/50 text-champagne-light font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+          <i class="fa-solid fa-crosshairs text-champagne"></i>
+          <span>直接在地圖上重新點選位置</span>
+        </button>
+
+        <button type="submit" id="saveEditHousingBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition cursor-pointer">
+          儲存房源地址與座標
         </button>
       </form>
     </div>
@@ -835,6 +893,7 @@
     let activeFilter = 'all';
     let activeSpotId = null;
     let isAddPinMode = false;
+    let isRepickHousingMode = false;
     let pendingLatLng = null;
     let unsubscribeSpots = null;
     let unsubscribeVips = null;
@@ -867,6 +926,16 @@
     const markersLayer = L.layerGroup().addTo(map);
 
     map.on('click', function(e) {
+      if (isRepickHousingMode) {
+        document.getElementById('editHousingLat').value = e.latlng.lat.toFixed(6);
+        document.getElementById('editHousingLng').value = e.latlng.lng.toFixed(6);
+        isRepickHousingMode = false;
+        document.getElementById('addPinBanner').classList.add('hidden');
+        document.getElementById('map').style.cursor = '';
+        document.getElementById('editHousingModal').classList.remove('hidden');
+        showToast('已帶入地圖新座標，請確認後按儲存');
+        return;
+      }
       if (!isAddPinMode) return;
       pendingLatLng = e.latlng;
       document.getElementById('newSpotCoords').textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
@@ -1123,6 +1192,12 @@
         `;
       }
 
+      const editHousingBtn = document.getElementById('adminEditHousingBtn');
+      if (editHousingBtn) {
+        if (isAdmin && isHousingSpot) editHousingBtn.classList.remove('hidden');
+        else editHousingBtn.classList.add('hidden');
+      }
+
       actionsEl.innerHTML = `
         ${bookingBtnHtml}
         ${groupBtnHtml}
@@ -1243,6 +1318,13 @@
 
     // ==================== 新增地標寫入 Firestore ====================
     function toggleAddPinMode(forceState) {
+      if (forceState === false && isRepickHousingMode) {
+        isRepickHousingMode = false;
+        document.getElementById('addPinBanner').classList.add('hidden');
+        document.getElementById('map').style.cursor = '';
+        document.getElementById('editHousingModal').classList.remove('hidden');
+        return;
+      }
       isAddPinMode = typeof forceState === 'boolean' ? forceState : !isAddPinMode;
       const banner = document.getElementById('addPinBanner');
       const mapEl = document.getElementById('map');
@@ -1510,7 +1592,88 @@
     window.adminToggleBookable = adminToggleBookable;
     window.adminToggleGroupJoin = adminToggleGroupJoin;
     window.adminMarkAlert = adminMarkAlert;
+
+    function openEditHousingModal() {
+      if (!isAdmin || !activeSpotId) return;
+      const spot = spots.find(s => s.id === activeSpotId);
+      if (!spot) return;
+      document.getElementById('editHousingTargetName').textContent = `目前編輯：${spot.name}`;
+      document.getElementById('editHousingName').value = spot.name || '';
+      document.getElementById('editHousingAddr').value = spot.address || '';
+      document.getElementById('editHousingLat').value = spot.lat ?? '';
+      document.getElementById('editHousingLng').value = spot.lng ?? '';
+      document.getElementById('editHousingCoordPaste').value = '';
+      document.getElementById('editHousingModal').classList.remove('hidden');
+    }
+
+    function closeEditHousingModal() {
+      document.getElementById('editHousingModal').classList.add('hidden');
+    }
+
+    function parsePastedCoords() {
+      const raw = (document.getElementById('editHousingCoordPaste').value || '').trim();
+      if (!raw) return;
+      // Match @lat,lng or q=lat,lng or query=lat,lng or !3dlat!4dlng or plain "lat, lng"
+      let m = raw.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+        || raw.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+        || raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)
+        || raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (m) {
+        document.getElementById('editHousingLat').value = parseFloat(m[1]).toFixed(6);
+        document.getElementById('editHousingLng').value = parseFloat(m[2]).toFixed(6);
+        showToast('已成功解析經緯度座標！');
+      } else {
+        showToast('無法從網址辨識座標（請貼完整長網址或直接輸入經緯度）');
+      }
+    }
+
+    function startRepickHousingOnMap() {
+      closeEditHousingModal();
+      isRepickHousingMode = true;
+      document.getElementById('addPinBanner').classList.remove('hidden');
+      document.getElementById('map').style.cursor = 'crosshair';
+      showToast('請在地圖上點擊正確的房源位置');
+    }
+
+    async function saveEditHousing(e) {
+      e.preventDefault();
+      if (!isAdmin || !activeSpotId) return;
+      const name = document.getElementById('editHousingName').value.trim();
+      const address = document.getElementById('editHousingAddr').value.trim();
+      const lat = parseFloat(document.getElementById('editHousingLat').value);
+      const lng = parseFloat(document.getElementById('editHousingLng').value);
+      if (!name || !address || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        showToast('請填寫完整名稱、地址與有效經緯度');
+        return;
+      }
+      const btn = document.getElementById('saveEditHousingBtn');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
+      try {
+        await updateDoc(doc(db, "spots", activeSpotId), {
+          name,
+          address,
+          lat,
+          lng
+        });
+        closeEditHousingModal();
+        map.flyTo([lat, lng], 16, { duration: 0.6 });
+        showToast('已更新站長房源地址與座標！');
+      } catch (err) {
+        console.error(err);
+        showToast('更新失敗，請檢查網路或權限設定');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '儲存房源地址與座標';
+      }
+    }
+
     window.adminDeleteSpot = adminDeleteSpot;
+    window.openEditHousingModal = openEditHousingModal;
+    window.closeEditHousingModal = closeEditHousingModal;
+    window.parsePastedCoords = parsePastedCoords;
+    window.startRepickHousingOnMap = startRepickHousingOnMap;
+    window.saveEditHousing = saveEditHousing;
     function openFxModal() {
       document.getElementById('fxModal').classList.remove('hidden');
       calcFx();
