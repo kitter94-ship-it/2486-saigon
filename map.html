@@ -222,7 +222,7 @@
       </button>
 
       <!-- 一鍵湊團 Telegram 飛機群按鈕 -->
-      <a href="https://t.me/+mWgcQXxS140wZGRl" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-elevated border border-champagne/50 text-champagne-light font-semibold text-xs flex items-center gap-1.5 transition" title="加入 Telegram 飛機群湊團">
+      <a onclick="trackEvent('click_group_join',{label:'頂部導覽列湊團'})" href="https://t.me/+mWgcQXxS140wZGRl" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-elevated border border-champagne/50 text-champagne-light font-semibold text-xs flex items-center gap-1.5 transition" title="加入 Telegram 飛機群湊團">
         <i class="fa-brands fa-telegram text-champagne text-sm"></i>
         <span class="hidden sm:inline">一鍵湊團</span>
       </a>
@@ -545,6 +545,53 @@
           <div id="vipUserList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
         </div>
 
+
+        <!-- 4. 流量與會員點擊戰情統計 -->
+        <div class="p-4 rounded-xl bg-base border border-champagne/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-ink">④ 會員點擊與流量戰情統計</span>
+            <button type="button" onclick="refreshAnalyticsStats()" class="px-2.5 py-1 rounded bg-elevated hover:bg-hairline border border-champagne/40 text-champagne-light text-[11px] cursor-pointer">
+              <i class="fa-solid fa-rotate-right mr-1"></i>重新整理
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="p-2.5 rounded-lg bg-card border border-hairline">
+              <div class="text-[10px] text-muted">今日登入 / 活躍人</div>
+              <div id="statTodayLogins" class="font-mono text-sm font-bold text-emerald-300 mt-0.5">-</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-card border border-hairline">
+              <div class="text-[10px] text-muted">地標點擊次數</div>
+              <div id="statSpotOpens" class="font-mono text-sm font-bold text-champagne-light mt-0.5">-</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-card border border-hairline">
+              <div class="text-[10px] text-muted">代訂預約複製</div>
+              <div id="statBookingClicks" class="font-mono text-sm font-bold text-champagne mt-0.5">-</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-card border border-hairline">
+              <div class="text-[10px] text-muted">湊團 / 導航點擊</div>
+              <div id="statGroupNavClicks" class="font-mono text-sm font-bold text-ink mt-0.5">-</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-champagne-light">🔥 熱門地標 / 房源點擊排行（Top 8）</div>
+            <div id="statTopSpots" class="space-y-1 max-h-36 overflow-y-auto text-[11px] text-muted">尚無紀錄</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-champagne-light">🕒 近期會員動態明細（最新 15 筆）</div>
+            <div id="statRecentEvents" class="space-y-1 max-h-44 overflow-y-auto text-[11px] text-muted">尚無紀錄</div>
+          </div>
+
+          <div class="pt-2 border-t border-hairline flex items-center justify-between text-[11px] text-muted">
+            <span>公開頁與熱圖錄影（Clarity）</span>
+            <a href="https://clarity.microsoft.com/" target="_blank" rel="noopener noreferrer" class="text-champagne hover:underline">
+              開啟 Clarity 後台 ↗
+            </a>
+          </div>
+        </div>
+
         <!-- 3. 首次初始化預設地標 -->
         <div class="p-4 rounded-xl bg-base border border-hairline space-y-2">
           <div class="font-bold text-ink">③ 資料庫初始化工具</div>
@@ -662,8 +709,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, arrayUnion, serverTimestamp
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, limit, arrayUnion, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -997,6 +1044,113 @@
       }
     });
 
+
+    // ==================== 行為與點擊事件追蹤 ====================
+    let hasLoggedLoginEvent = false;
+    async function trackEvent(eventType, meta = {}) {
+      try {
+        if (!currentUser) return;
+        const email = (currentUser.email || '').toLowerCase().trim();
+        const alias = (vipProfile && vipProfile.alias) ? vipProfile.alias : email.split('@')[0];
+        await addDoc(collection(db, "analytics_events"), {
+          eventType,
+          email,
+          alias,
+          isAdmin,
+          spotId: meta.spotId || '',
+          spotName: meta.spotName || '',
+          category: meta.category || '',
+          label: meta.label || '',
+          createdAt: serverTimestamp(),
+          clientTime: new Date().toISOString()
+        });
+      } catch (err) {
+        // Silently ignore analytics write errors so UX is never interrupted
+        console.debug('trackEvent skipped:', err?.message || err);
+      }
+    }
+
+    async function refreshAnalyticsStats() {
+      if (!isAdmin) return;
+      const topEl = document.getElementById('statTopSpots');
+      const recentEl = document.getElementById('statRecentEvents');
+      if (topEl) topEl.textContent = '載入中...';
+      if (recentEl) recentEl.textContent = '載入中...';
+
+      try {
+        const q = query(collection(db, "analytics_events"), orderBy("clientTime", "desc"), limit(500));
+        const snap = await getDocs(q);
+        const events = snap.docs.map(d => d.data());
+
+        const todayPrefix = new Date().toISOString().slice(0, 10);
+        const todayLogins = events.filter(e => e.eventType === 'map_login' && (e.clientTime || '').startsWith(todayPrefix));
+        const uniqueTodayUsers = new Set(todayLogins.map(e => e.email)).size;
+
+        const spotOpens = events.filter(e => e.eventType === 'open_spot');
+        const bookingClicks = events.filter(e => e.eventType === 'copy_booking');
+        const groupClicks = events.filter(e => e.eventType === 'click_group_join');
+        const navClicks = events.filter(e => e.eventType === 'click_gmaps');
+
+        document.getElementById('statTodayLogins').textContent = `${todayLogins.length}次 / ${uniqueTodayUsers}人`;
+        document.getElementById('statSpotOpens').textContent = `${spotOpens.length}`;
+        document.getElementById('statBookingClicks').textContent = `${bookingClicks.length}`;
+        document.getElementById('statGroupNavClicks').textContent = `${groupClicks.length} / ${navClicks.length}`;
+
+        // Top spots by open_spot
+        const spotCounter = {};
+        spotOpens.forEach(e => {
+          const key = e.spotName || e.spotId || '未命名地標';
+          if (!spotCounter[key]) spotCounter[key] = { count: 0, category: e.category || '' };
+          spotCounter[key].count += 1;
+        });
+        const topList = Object.entries(spotCounter).sort((a, b) => b[1].count - a[1].count).slice(0, 8);
+        if (topList.length === 0) {
+          topEl.innerHTML = '<div class="text-muted">尚無地標點擊紀錄</div>';
+        } else {
+          topEl.innerHTML = topList.map(([name, info], idx) => `
+            <div class="p-2 rounded bg-card border border-hairline flex items-center justify-between gap-2">
+              <span class="text-ink truncate"><span class="font-mono text-champagne mr-1.5">#${idx + 1}</span>${escapeHtml(name)}</span>
+              <span class="font-mono text-champagne-light shrink-0">${info.count} 次</span>
+            </div>
+          `).join('');
+        }
+
+        // Recent 15 events
+        const EVENT_LABELS = {
+          map_login: '登入地圖',
+          open_spot: '查看地標',
+          copy_booking: '複製代訂預約',
+          click_group_join: '點擊一鍵湊團',
+          click_gmaps: '點擊 Google 導航',
+          open_fx: '開啟匯率計算'
+        };
+        const recentList = events.slice(0, 15);
+        if (recentList.length === 0) {
+          recentEl.innerHTML = '<div class="text-muted">尚無互動明細</div>';
+        } else {
+          recentEl.innerHTML = recentList.map(e => {
+            const t = (e.clientTime || '').replace('T', ' ').slice(5, 16);
+            const act = EVENT_LABELS[e.eventType] || e.eventType;
+            const target = e.spotName ? `【${escapeHtml(e.spotName)}】` : (e.label ? escapeHtml(e.label) : '');
+            return `
+              <div class="p-2 rounded bg-card border border-hairline flex items-center justify-between gap-2">
+                <div class="truncate">
+                  <span class="font-mono text-champagne-light">${escapeHtml(e.alias || e.email)}</span>
+                  <span class="text-ink ml-1">${act}</span>
+                  <span class="text-muted">${target}</span>
+                </div>
+                <span class="font-mono text-[10px] text-muted shrink-0">${escapeHtml(t)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.error(err);
+        if (topEl) topEl.innerHTML = '<div class="text-red-300">讀取失敗，請確認 Firestore Rules 允許站長讀取 analytics_events</div>';
+        if (recentEl) recentEl.innerHTML = '';
+      }
+    }
+
     function unlockMapApp() {
       document.getElementById('authGate').classList.add('hidden');
       const alias = vipProfile.alias || currentUser.email.split('@')[0];
@@ -1014,6 +1168,11 @@
         document.getElementById('newSpotBookableWrap').classList.remove('hidden');
         document.getElementById('newSpotTypeHousingOpt').classList.remove('hidden');
         subscribeVipUsers();
+      }
+
+      if (!hasLoggedLoginEvent) {
+        hasLoggedLoginEvent = true;
+        trackEvent('map_login');
       }
 
       subscribeSpots();
@@ -1145,7 +1304,11 @@
     function openDetail(spotId) {
       const spot = spots.find(s => s.id === spotId);
       if (!spot) return;
+      const isNewOpen = activeSpotId !== spotId;
       activeSpotId = spotId;
+      if (isNewOpen) {
+        trackEvent('open_spot', { spotId: spot.id, spotName: spot.name, category: spot.category || spot.type || '' });
+      }
 
       const badgesEl = document.getElementById('detailBadges');
       let typeBadge = '<span class="px-2 py-0.5 rounded bg-champagne/15 border border-champagne/40 text-champagne text-[10px] font-semibold">👑 站長官方認證</span>';
@@ -1174,8 +1337,9 @@
 
       let bookingBtnHtml = '';
       if (spot.bookable) {
+        const safeSpotName = spot.name.replace(/'/g, '');
         bookingBtnHtml = `
-          <button onclick="copyLineBooking('站長你好，我想預約【${spot.name.replace(/'/g, '')}】，請協助確認時段與包廂！')" class="w-full py-3 px-4 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+          <button onclick="trackEvent('copy_booking',{spotId:'${spot.id}',spotName:'${safeSpotName}'});copyLineBooking('站長你好，我想預約【${safeSpotName}】，請協助確認時段與包廂！')" class="w-full py-3 px-4 rounded-xl bg-champagne hover:bg-champagne-light text-base font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
             <i class="fa-brands fa-line text-sm"></i>
             <span>一鍵複製預約訊息並找站長訂位（@646yhwyz）</span>
           </button>
@@ -1184,8 +1348,9 @@
 
       let groupBtnHtml = '';
       if (spot.groupJoinable) {
+        const safeSpotNameG = spot.name.replace(/'/g, '');
         groupBtnHtml = `
-          <a href="https://t.me/+mWgcQXxS140wZGRl" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-elevated hover:bg-hairline border border-champagne/60 text-champagne-light font-bold text-xs flex items-center justify-center gap-2 transition">
+          <a onclick="trackEvent('click_group_join',{spotId:'${spot.id}',spotName:'${safeSpotNameG}'})" href="https://t.me/+mWgcQXxS140wZGRl" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-elevated hover:bg-hairline border border-champagne/60 text-champagne-light font-bold text-xs flex items-center justify-center gap-2 transition">
             <i class="fa-brands fa-telegram text-champagne text-sm"></i>
             <span>一鍵湊團｜加入飛機群找兄弟開局 ↗</span>
           </a>
@@ -1201,7 +1366,7 @@
       actionsEl.innerHTML = `
         ${bookingBtnHtml}
         ${groupBtnHtml}
-        <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-ink font-medium flex items-center justify-center gap-2 transition">
+        <a onclick="trackEvent('click_gmaps',{spotId:'${spot.id}',spotName:'${spot.name.replace(/'/g, '')}'})" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-base hover:bg-elevated border border-hairline hover:border-champagne/40 text-xs text-ink font-medium flex items-center justify-center gap-2 transition">
           <i class="fa-solid fa-diamond-turn-right text-champagne"></i>
           <span>開啟 Google Maps / Grab 導航座標 ↗</span>
         </a>
@@ -1581,7 +1746,9 @@
     window.deleteComment = deleteComment;
     window.toggleMobileList = toggleMobileList;
     window.copyLineBooking = copyLineBooking;
-    window.openAdminModal = () => document.getElementById('adminModal').classList.remove('hidden');
+    window.openAdminModal = () => { document.getElementById('adminModal').classList.remove('hidden'); refreshAnalyticsStats(); };
+    window.trackEvent = trackEvent;
+    window.refreshAnalyticsStats = refreshAnalyticsStats;
     window.closeAdminModal = () => document.getElementById('adminModal').classList.add('hidden');
     window.openMemberInfoModal = () => document.getElementById('memberInfoModal').classList.remove('hidden');
     window.closeMemberInfoModal = () => document.getElementById('memberInfoModal').classList.add('hidden');
